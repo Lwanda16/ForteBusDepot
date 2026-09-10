@@ -1,0 +1,120 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="PortalMaster.master.cs" Inherits="TechGurusGroup13.PortalMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8"/>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0"/>
+    <title>Forte Bus Depot</title>
+    <link href="<%= ResolveUrl("~/Content/Site.css") %>"
+          rel="stylesheet" type="text/css"/>
+    <asp:ContentPlaceHolder
+        ID="HeadContent" runat="server"/>
+</head>
+<body>
+<form id="form1" runat="server">
+
+<!-- ══ HEADER ══════════════════════════════════════════════ -->
+<header class="sh">
+    <div class="sh-left">
+        <span class="sh-title">FORTE BUS</span>
+        <span class="sh-sub">Transit Management System</span>
+    </div>
+    <div class="sh-right">
+        <span class="sh-bell">🔔</span>
+        <div class="sh-btn" onclick="toggleDD(event)">
+            <div class="sh-av">
+                <%= GetInitial() %>
+            </div>
+            <div class="sh-info">
+                <span class="sh-name">
+                    <%= GetName() %>
+                </span>
+                <span class="sh-role">
+                    <%= GetRoleLabel() %>
+                </span>
+            </div>
+            <span class="sh-caret">▾</span>
+        </div>
+        <div class="sh-dd" id="shDD">
+            <div class="sh-dd-card">
+                <div class="sh-dd-av">
+                    <%= GetInitial() %>
+                </div>
+                <div>
+                    <div class="sh-dd-n">
+                        <%= GetName() %>
+                    </div>
+                    <div class="sh-dd-r">
+                        <%= GetRoleLabel() %>
+                    </div>
+                </div>
+            </div>
+            <div class="sh-line"></div>
+            <a href="/UserProfile.aspx" class="sh-item">
+                👤 View My Profile
+            </a>
+            <asp:Panel ID="pnlUserOptions"
+                runat="server" Visible="false">
+                <a href="/ReportUser.aspx"
+                   class="sh-item">
+                    🚩 Report Someone
+                </a>
+                <div class="sh-line"></div>
+                <a href="/DeleteAccount.aspx"
+                   class="sh-item sh-item-danger">
+                    🗑 Delete My Account
+                </a>
+            </asp:Panel>
+            <asp:Panel ID="pnlAdminOptions"
+                runat="server" Visible="false">
+                <a href="/ManageUsers.aspx"
+                   class="sh-item">
+                    👥 Manage Users
+                </a>
+                <a href="/ManageUsers.aspx?tab=reports"
+                   class="sh-item">
+                    🚩 View Reports
+                </a>
+            </asp:Panel>
+            <div class="sh-line"></div>
+            <a href="/Login.aspx"
+               class="sh-item sh-item-out">
+                🚪 Sign Out
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ══ CONTENT ══════════════════════════════════════════════ -->
+<div class="portal-content">
+    <asp:ContentPlaceHolder
+        ID="MainContent" runat="server"/>
+</div>
+
+<!-- ══ FOOTER ═══════════════════════════════════════════════ -->
+<footer class="sf">
+    <span class="sf-copy">
+        © <%= DateTime.Now.Year %>
+        Forte Bus Depot. All rights reserved.
+    </span>
+    <span class="sf-links">
+        <a href="/Login.aspx">Sign Out</a>
+    </span>
+</footer>
+
+</form>
+<script>
+    function toggleDD(e) {
+        e.stopPropagation();
+        document.getElementById('shDD')
+            .classList.toggle('open');
+    }
+    document.addEventListener('click', function () {
+        var d = document.getElementById('shDD');
+        if (d) d.classList.remove('open');
+    });
+</script>
+</body>
+</html>
