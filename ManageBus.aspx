@@ -163,33 +163,82 @@
     </div>
 
     <!-- FLEET TABLE — live from database -->
-    <div class="panel">
-        <div class="panel-head">
-            <span class="panel-title">Fleet Register</span>
-            <span class="badge badge-green">Live from database</span>
+<div style="margin-top:20px;max-width:400px;">
+    <button type="button"
+            onclick="openDataModal(
+                '📋 Fleet Register',
+                'fleetData')"
+            style="display:flex;
+                   align-items:center;
+                   gap:16px;
+                   background:#1C3D1E;
+                   border-radius:14px;
+                   padding:20px 24px;
+                   cursor:pointer;
+                   border:none;
+                   width:100%;
+                   text-align:left;
+                   transition:background 0.18s;
+                   text-decoration:none;"
+            onmouseover="this.style.background='#2A5230'"
+            onmouseout="this.style.background='#1C3D1E'">
+        <div style="font-size:28px;
+                    flex-shrink:0;
+                    width:48px;
+                    height:48px;
+                    background:rgba(212,160,23,0.18);
+                    border-radius:12px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;">
+            🚌
         </div>
-        <asp:GridView ID="gvFleet" runat="server"
-            CssClass="data-table"
-            AutoGenerateColumns="false"
-            EmptyDataText="No buses registered yet. Add your first bus above."
-            GridLines="None">
-            <Columns>
-                <asp:BoundField DataField="BusID" 
-                    HeaderText="Reg No." />
-                <asp:BoundField DataField="Make" 
-                    HeaderText="Make" />
-                <asp:BoundField DataField="Model" 
-                    HeaderText="Model" />
-                <asp:BoundField DataField="Year" 
-                    HeaderText="Year" />
-                <asp:BoundField DataField="Capacity" 
-                    HeaderText="Capacity" />
-                <asp:BoundField DataField="Status" 
-                    HeaderText="Status" />
-                <asp:BoundField DataField="AssignedRoute" 
-                    HeaderText="Route" />
-            </Columns>
-        </asp:GridView>
-    </div>
+        <div style="flex:1;">
+            <div style="font-size:16px;
+                        font-weight:700;
+                        color:#e8d5a3;
+                        margin-bottom:4px;">
+                View Fleet Register
+            </div>
+            <div style="font-size:13px;
+                        color:#8ab88a;
+                        line-height:1.4;">
+                See all registered buses
+                and their current status
+            </div>
+        </div>
+        <div style="font-size:20px;
+                    color:#e8d5a3;
+                    opacity:0.6;">
+            →
+        </div>
+    </button>
+</div>
 
+<!-- Hidden data source for modal -->
+<div id="fleetData" style="display:none;">
+    <asp:GridView ID="gvFleet" runat="server"
+        CssClass="data-table"
+        AutoGenerateColumns="false"
+        EmptyDataText="No buses registered yet."
+        GridLines="None">
+        <Columns>
+            <asp:BoundField DataField="BusID"
+                HeaderText="Reg No."/>
+            <asp:BoundField DataField="Make"
+                HeaderText="Make"/>
+            <asp:BoundField DataField="Model"
+                HeaderText="Model"/>
+            <asp:BoundField DataField="Year"
+                HeaderText="Year"/>
+            <asp:BoundField DataField="Capacity"
+                HeaderText="Capacity"/>
+            <asp:BoundField DataField="Status"
+                HeaderText="Status"/>
+            <asp:BoundField DataField="AssignedRoute"
+                HeaderText="Route"/>
+        </Columns>
+    </asp:GridView>
+</div>
+    
 </asp:Content>

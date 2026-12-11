@@ -33,6 +33,15 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.TextBox txtFullName;
 
         /// <summary>
+        /// ddlIDType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlIDType;
+
+        /// <summary>
         /// txtIDNumber control.
         /// </summary>
         /// <remarks>

@@ -51,12 +51,6 @@
                 <asp:ListItem Value="admin">
                     System Administrator
                 </asp:ListItem>
-                <asp:ListItem Value="driver">
-                    Bus Driver (view driver portal)
-                </asp:ListItem>
-                <asp:ListItem Value="passenger">
-                    Passenger (view passenger portal)
-                </asp:ListItem>
             </asp:DropDownList>
         </div>
 

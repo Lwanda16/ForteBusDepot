@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web.UI.WebControls;
@@ -12,7 +9,8 @@ namespace TechGurusGroup13
     public partial class ManageUsers
         : System.Web.UI.Page
     {
-        protected void Page_Load(object sender, EventArgs e)
+        protected void Page_Load(
+            object sender, EventArgs e)
         {
             if (Session["Role"] == null ||
                 Session["Role"].ToString() != "admin")
@@ -26,6 +24,9 @@ namespace TechGurusGroup13
                 LoadUsers();
                 LoadReports();
                 LoadStats();
+
+                if (Request.QueryString["reviewed"] == "1")
+                    lblReportMsg.Text = "✅ Report marked as reviewed and removed from the list.";
             }
         }
 
@@ -56,19 +57,69 @@ namespace TechGurusGroup13
             }
         }
 
-        private void LoadUsers()
+        private void LoadUsers(
+            string search = "",
+            string role = "",
+            string status = "")
         {
-            DataTable dt = DBHelper.GetData(
+            string query =
                 @"SELECT UserID, FullName, Username,
                          Role, Phone, Email,
                          RegisteredOn, IsActive,
-                         CASE WHEN IsActive=1
+                         CASE WHEN IsActive = 1
                               THEN 'Active'
                               ELSE 'Suspended'
-                         END AS StatusLabel
+                         END AS StatusLabel,
+                         (SELECT COUNT(*)
+                          FROM Reports r
+                          WHERE r.ReportedUser = Users.Username)
+                              AS ReportCount
                   FROM Users
-                  WHERE Role != 'admin'
-                  ORDER BY RegisteredOn DESC");
+                  WHERE Role != 'admin'";
+
+            var conditions =
+                new List<string>();
+            var parameters =
+                new List<SqlParameter>();
+
+            if (search != "")
+            {
+                conditions.Add(
+                    @"(FullName  LIKE @Search
+                    OR Username  LIKE @Search
+                    OR Email     LIKE @Search
+                    OR Phone     LIKE @Search)");
+                parameters.Add(new SqlParameter(
+                    "@Search", "%" + search + "%"));
+            }
+
+            if (role != "")
+            {
+                conditions.Add("Role = @Role");
+                parameters.Add(new SqlParameter(
+                    "@Role", role));
+            }
+
+            if (status != "")
+            {
+                conditions.Add(
+                    "IsActive = @Status");
+                parameters.Add(new SqlParameter(
+                    "@Status", status));
+            }
+
+            if (conditions.Count > 0)
+                query += " AND " +
+                    string.Join(" AND ",
+                        conditions.ToArray());
+
+            query +=
+                " ORDER BY RegisteredOn DESC";
+
+            DataTable dt = parameters.Count > 0
+                ? DBHelper.GetData(query,
+                    parameters.ToArray())
+                : DBHelper.GetData(query);
 
             gvUsers.DataSource = dt;
             gvUsers.DataBind();
@@ -76,37 +127,71 @@ namespace TechGurusGroup13
 
         private void LoadReports()
         {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT ReportID, ReportedBy,
-                         ReportedUser, ReportReason,
-                         ISNULL(ReportDetails,'—')
-                             AS ReportDetails,
-                         ReportDate, Status
-                  FROM Reports
-                  ORDER BY ReportDate DESC");
+            try
+            {
+                DataTable dt = DBHelper.GetData(
+                    @"SELECT r.ReportID, r.ReportedBy, r.ReportedUser,
+                     r.ReportReason,
+                     ISNULL(r.ReportDetails,'—') AS ReportDetails,
+                     r.ReportDate, r.Status,
+                     (SELECT COUNT(*) FROM Reports x
+                      WHERE x.ReportedUser = r.ReportedUser) AS TimesReported
+              FROM Reports r
+              WHERE r.Status = 'Pending'
+              ORDER BY r.ReportDate DESC");
 
-            gvReports.DataSource = dt;
-            gvReports.DataBind();
+                gvReports.DataSource = dt;
+                gvReports.DataBind();
+            }
+            catch (Exception ex)
+            {
+                lblReportMsg.Text = "⚠️ Could not load reports: " + ex.Message;
+            }
         }
 
-        // ── USERS GRID ACTIONS ────────────────────────────
-        protected void gvUsers_RowCommand(
-            object sender, GridViewCommandEventArgs e)
+        // ── SEARCH ────────────────────────────────────
+        protected void btnSearchUsers_Click(
+            object sender, EventArgs e)
         {
-            string userID = e.CommandArgument.ToString();
+            LoadUsers(
+                txtSearch.Text.Trim(),
+                ddlRoleFilter.SelectedValue,
+                ddlStatusFilter.SelectedValue);
+
+            lblSearchResult.Text =
+                "Search results updated.";
+        }
+
+        protected void btnClearSearch_Click(
+            object sender, EventArgs e)
+        {
+            txtSearch.Text = "";
+            ddlRoleFilter.SelectedIndex = 0;
+            ddlStatusFilter.SelectedIndex = 0;
+            lblSearchResult.Text = "";
+            LoadUsers();
+        }
+
+        // ── USERS GRID ACTIONS ────────────────────────
+        protected void gvUsers_RowCommand(
+            object sender,
+            GridViewCommandEventArgs e)
+        {
+            string userID =
+                e.CommandArgument.ToString();
 
             if (e.CommandName == "SuspendUser")
             {
-                // Toggle between active and suspended
                 DBHelper.Execute(
                     @"UPDATE Users
                       SET IsActive = CASE
-                          WHEN IsActive = 1 THEN 0
-                          ELSE 1 END
+                          WHEN IsActive = 1
+                          THEN 0 ELSE 1 END
                       WHERE UserID = @ID",
                     new SqlParameter[]
                     {
-                        new SqlParameter("@ID", userID)
+                        new SqlParameter(
+                            "@ID", userID)
                     });
 
                 lblUserMsg.Text =
@@ -114,44 +199,122 @@ namespace TechGurusGroup13
             }
             else if (e.CommandName == "DeleteUser")
             {
-                DBHelper.Execute(
-                    @"DELETE FROM Users
+                DataTable userInfo = DBHelper.GetData(
+                    @"SELECT FullName, Role, Username
+                      FROM Users
                       WHERE UserID = @ID
                       AND   Role  != 'admin'",
                     new SqlParameter[]
                     {
-                        new SqlParameter("@ID", userID)
+                        new SqlParameter(
+                            "@ID", userID)
                     });
 
-                lblUserMsg.Text =
-                    "✅ User deleted successfully.";
+                if (userInfo.Rows.Count == 0)
+                {
+                    lblUserMsg.Text =
+                        "⚠️ User not found.";
+                    LoadUsers();
+                    LoadStats();
+                    return;
+                }
+
+                string role =
+                    userInfo.Rows[0]["Role"]
+                        .ToString();
+                string fullName =
+                    userInfo.Rows[0]["FullName"]
+                        .ToString();
+                string username =
+                    userInfo.Rows[0]["Username"]
+                        .ToString();
+
+                try
+                {
+                    if (role == "driver")
+                    {
+                        DBHelper.Execute(
+                            @"DELETE FROM Shift
+                              WHERE DriverID IN (
+                                  SELECT DriverID
+                                  FROM Driver
+                                  WHERE FullName = @Name)",
+                            new SqlParameter[]
+                            {
+                                new SqlParameter(
+                                    "@Name", fullName)
+                            });
+
+                        DBHelper.Execute(
+                            @"DELETE FROM Driver
+                              WHERE FullName = @Name",
+                            new SqlParameter[]
+                            {
+                                new SqlParameter(
+                                    "@Name", fullName)
+                            });
+                    }
+
+                    if (role == "passenger")
+                    {
+                        DBHelper.Execute(
+                            @"DELETE FROM Ticket
+                              WHERE PassengerName
+                                = @Name",
+                            new SqlParameter[]
+                            {
+                                new SqlParameter(
+                                    "@Name", fullName)
+                            });
+                    }
+
+                    DBHelper.Execute(
+                        @"DELETE FROM Reports
+                          WHERE ReportedBy = @User
+                             OR ReportedUser = @User",
+                        new SqlParameter[]
+                        {
+                            new SqlParameter(
+                                "@User", username)
+                        });
+
+                    DBHelper.Execute(
+                        @"DELETE FROM Users
+                          WHERE UserID = @ID
+                          AND   Role  != 'admin'",
+                        new SqlParameter[]
+                        {
+                            new SqlParameter(
+                                "@ID", userID)
+                        });
+
+                    lblUserMsg.Text =
+                        "✅ " + fullName +
+                        " deleted from all tables.";
+                }
+                catch (Exception ex)
+                {
+                    lblUserMsg.Text =
+                        "⚠️ Error: " + ex.Message;
+                }
             }
 
             LoadUsers();
             LoadStats();
         }
 
-        // ── REPORTS GRID ACTIONS ──────────────────────────
-        protected void gvReports_RowCommand(
-            object sender, GridViewCommandEventArgs e)
+        // ── REPORTS GRID ACTIONS ──────────────────────
+        protected void gvReports_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             if (e.CommandName == "Dismiss")
             {
-                string reportID =
-                    e.CommandArgument.ToString();
-
                 DBHelper.Execute(
-                    @"UPDATE Reports
-                      SET Status = 'Reviewed'
-                      WHERE ReportID = @ID",
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@ID", reportID)
-                    });
+                    @"UPDATE Reports SET Status = 'Reviewed' WHERE ReportID = @ID",
+                    new SqlParameter[] {
+                new SqlParameter("@ID", e.CommandArgument.ToString()) });
 
-                lblReportMsg.Text =
-                    "✅ Report marked as reviewed.";
-                LoadReports();
+                // Reload so the report leaves the list and the bell dot updates
+                Response.Redirect("~/ManageUsers.aspx?reviewed=1");
             }
         }
     }

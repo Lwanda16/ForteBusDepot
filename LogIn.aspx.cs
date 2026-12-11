@@ -13,6 +13,15 @@ namespace TechGurusGroup13
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Logout requested
+            if (Request.QueryString["logout"] == "1")
+            {
+                Session.Clear();
+                Session.Abandon();
+
+                Response.Redirect("~/Login.aspx");
+                return;
+            }
         }
 
         protected void btnLogin_Click(object sender, EventArgs e)

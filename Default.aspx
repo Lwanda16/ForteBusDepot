@@ -1098,7 +1098,7 @@ img { max-width: 100%; }
 
     <div class="hero-content">
         <div class="hero-eyebrow">
-            East London · South Africa · Est. 1987
+            East London · South Africa · Est. 2026
         </div>
         <h1 class="hero-title">
             Moving People.<br/>
@@ -1112,39 +1112,57 @@ img { max-width: 100%; }
             in real time.
         </p>
         <div class="hero-btns">
-            <a href="/Register.aspx"
-               class="btn-primary">
-                Get Started — Register Free
-            </a>
-            <a href="#about" class="btn-outline">
-                Learn More ↓
-            </a>
+
+                <a href="<%= ResolveUrl("~/Register.aspx") %>"
+                    class="btn-primary">
+                    Register as Passenger
+                </a>
+
+                <a href="#about" class="btn-outline">
+                    Learn More ↓
+                </a>
+
         </div>
     </div>
 
-    <div class="hero-scroll">Scroll</div>
 </section>
 
 <!-- ══ STATS STRIP ═══════════════════════════════════════════ -->
 <div class="stats-strip">
     <div class="stat-item">
-        <div class="stat-num">24+</div>
+        <div class="stat-num">
+            <asp:Literal ID="litBuses"
+                runat="server" Text="—"/>
+        </div>
         <div class="stat-label">Buses in Fleet</div>
     </div>
     <div class="stat-item">
-        <div class="stat-num">12</div>
+        <div class="stat-num">
+            <asp:Literal ID="litRoutes"
+                runat="server" Text="—"/>
+        </div>
         <div class="stat-label">Active Routes</div>
     </div>
     <div class="stat-item">
-        <div class="stat-num">31</div>
-        <div class="stat-label">Professional Drivers</div>
+        <div class="stat-num">
+            <asp:Literal ID="litDrivers"
+                runat="server" Text="—"/>
+        </div>
+        <div class="stat-label">
+            Professional Drivers
+        </div>
     </div>
     <div class="stat-item">
-        <div class="stat-num">5 000+</div>
-        <div class="stat-label">Passengers Daily</div>
+        <div class="stat-num">
+            <asp:Literal ID="litPassengers"
+                runat="server" Text="—"/>
+        </div>
+        <div class="stat-label">
+            Registered Passengers
+        </div>
     </div>
     <div class="stat-item">
-        <div class="stat-num">37</div>
+        <div class="stat-num">11 Months</div>
         <div class="stat-label">Years of Service</div>
     </div>
 </div>
@@ -1159,7 +1177,7 @@ img { max-width: 100%; }
         </h2>
         <p class="section-sub">
             Forte Bus Depot has served the greater East London
-            area since 1987. We operate a modern, managed fleet
+            area since January 2026. We operate a modern, managed fleet
             with a focus on safety, punctuality and community
             accessibility.
         </p>
@@ -1354,7 +1372,7 @@ img { max-width: 100%; }
         </div>
     </div>
 </section>
-
+    
 <!-- ══ ROUTES ════════════════════════════════════════════════ -->
 <section class="section section-alt" id="routes">
     <div class="container">
@@ -1687,7 +1705,7 @@ img { max-width: 100%; }
             <div class="footer-brand-desc">
                 Forte Bus Depot has connected communities
                 across East London and the Eastern Cape since
-                1987. Safe, reliable and affordable public
+                2026. Safe, reliable and affordable public
                 transport for everyone.
             </div>
         </div>
@@ -1706,9 +1724,41 @@ img { max-width: 100%; }
         <div>
             <div class="footer-col-title">System</div>
             <ul class="footer-links">
-                <li><a href="/Login.aspx">Sign In</a></li>
                 <li>
-                    <a href="/Register.aspx">Register</a>
+                    <% if (Session["Role"] != null) { %>
+
+                        <% if (Session["Role"].ToString() == "admin") { %>
+                            <a href="<%= ResolveUrl("~/Dashboard.aspx") %>"
+                                class="nav-cta">
+                                 Go to Dashboard
+                            </a>
+
+                        <% } else if (Session["Role"].ToString() == "driver") { %>
+                            <a href="<%= ResolveUrl("~/DriverPortal.aspx") %>"
+                                class="nav-cta">
+                                 Go to Portal
+                            </a>
+
+                        <% } else { %>
+                            <a href="<%= ResolveUrl("~/PassengerPortal.aspx") %>"
+                                class="nav-cta">
+                                 Go to Portal
+                            </a>
+                        <% } %>
+
+                        <% } else { %>
+
+                            <a href="<%= ResolveUrl("~/Login.aspx") %>"
+                                class="nav-cta">
+                                 Sign In
+                            </a>
+
+                    <% } %>
+                </li>
+                <li>
+                    <a href="/Register.aspx">
+                        Registrer
+                    </a>
                 </li>
                 <li>
                     <a href="/ForgotPassword.aspx">
@@ -1742,7 +1792,7 @@ img { max-width: 100%; }
     <div class="footer-bottom">
         <div class="footer-bottom-copy">
             © <%= DateTime.Now.Year %> Forte Bus Depot.
-            All rights reserved. TECHGURUS — Group 13 |
+            All rights reserved. TECHGURUS Group 13 |
             IFS303E | University of Fort Hare.
         </div>
         <div class="footer-bottom-links">
@@ -2060,11 +2110,11 @@ window.addEventListener('scroll', function() {
         <p style="font-size:14px;color:#3d5c3f;
                   line-height:1.75;margin-bottom:20px;">
             Our depot building has a wheelchair-accessible
-            entrance on Depot Road. Low-floor buses are
+            entrance on Depot Road. Low floor buses are
             available on selected routes to assist passengers
             who use wheelchairs or have mobility challenges.
             Please contact us in advance at
-            +27 43 700 1234 to confirm low-floor bus
+            +27 43 700 1234 to confirm low floor bus
             availability on your route.
         </p>
 

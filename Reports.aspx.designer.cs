@@ -15,58 +15,31 @@ namespace TechGurusGroup13
     {
 
         /// <summary>
-        /// lblTotalRoutes control.
+        /// lblExportMsg control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalRoutes;
+        protected global::System.Web.UI.WebControls.Label lblExportMsg;
 
         /// <summary>
-        /// lblActiveRoutes control.
+        /// txtReportDate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblActiveRoutes;
+        protected global::System.Web.UI.WebControls.TextBox txtReportDate;
 
         /// <summary>
-        /// lblInactiveRoutes control.
+        /// btnShowDate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblInactiveRoutes;
-
-        /// <summary>
-        /// lblRoutesWithBus control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRoutesWithBus;
-
-        /// <summary>
-        /// lblRoutesNoBus control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRoutesNoBus;
-
-        /// <summary>
-        /// lblR1Export control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblR1Export;
+        protected global::System.Web.UI.WebControls.Button btnShowDate;
 
         /// <summary>
         /// btnExport1 control.
@@ -78,49 +51,13 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.Button btnExport1;
 
         /// <summary>
-        /// lblFuelRecords control.
+        /// gvDailyRoutes control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblFuelRecords;
-
-        /// <summary>
-        /// lblTotalLitres control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalLitres;
-
-        /// <summary>
-        /// lblTotalFuelCost control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalFuelCost;
-
-        /// <summary>
-        /// lblAvgCost control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblAvgCost;
-
-        /// <summary>
-        /// lblR2Export control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblR2Export;
+        protected global::System.Web.UI.WebControls.GridView gvDailyRoutes;
 
         /// <summary>
         /// btnExport2 control.
@@ -132,58 +69,13 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.Button btnExport2;
 
         /// <summary>
-        /// lblTotalDrivers control.
+        /// gvFuelTrend control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalDrivers;
-
-        /// <summary>
-        /// lblOnDuty control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOnDuty;
-
-        /// <summary>
-        /// lblOffDuty control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOffDuty;
-
-        /// <summary>
-        /// lblOnLeave control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOnLeave;
-
-        /// <summary>
-        /// lblTotalShifts control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalShifts;
-
-        /// <summary>
-        /// lblR3Export control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblR3Export;
+        protected global::System.Web.UI.WebControls.GridView gvFuelTrend;
 
         /// <summary>
         /// btnExport3 control.
@@ -195,49 +87,13 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.Button btnExport3;
 
         /// <summary>
-        /// lblTotalRecords control.
+        /// gvDriverPerf control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalRecords;
-
-        /// <summary>
-        /// lblOverdueCount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblOverdueCount;
-
-        /// <summary>
-        /// lblDueSoon control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblDueSoon;
-
-        /// <summary>
-        /// lblTotalMaintCost control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalMaintCost;
-
-        /// <summary>
-        /// lblR4Export control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblR4Export;
+        protected global::System.Web.UI.WebControls.GridView gvDriverPerf;
 
         /// <summary>
         /// btnExport4 control.
@@ -249,21 +105,102 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.Button btnExport4;
 
         /// <summary>
-        /// gvMaintReport control.
+        /// gvDueList control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView gvMaintReport;
+        protected global::System.Web.UI.WebControls.GridView gvDueList;
 
         /// <summary>
-        /// gvFuelReport control.
+        /// lblMTotalServices control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView gvFuelReport;
+        protected global::System.Web.UI.WebControls.Label lblMTotalServices;
+
+        /// <summary>
+        /// lblMTotalCost control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblMTotalCost;
+
+        /// <summary>
+        /// lblMBusesServiced control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblMBusesServiced;
+
+        /// <summary>
+        /// lblMAvgCost control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblMAvgCost;
+
+        /// <summary>
+        /// gvMaintDetail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvMaintDetail;
+
+        /// <summary>
+        /// lblFTotalFillUps control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblFTotalFillUps;
+
+        /// <summary>
+        /// lblFTotalLitres control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblFTotalLitres;
+
+        /// <summary>
+        /// lblFFuelCost control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblFFuelCost;
+
+        /// <summary>
+        /// lblFAvgCost control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblFAvgCost;
+
+        /// <summary>
+        /// gvFuelDetail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvFuelDetail;
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -20,10 +21,8 @@ namespace TechGurusGroup13
             string role = Session["Role"].ToString();
 
             // Show correct dropdown panel
-            pnlUserOptions.Visible =
-                (role == "driver" || role == "passenger");
-            pnlAdminOptions.Visible =
-                (role == "admin");
+            pnlUserOptions.Visible = (role == "driver" || role == "passenger");
+            pnlAdminOptions.Visible = (role == "admin");
         }
 
         public string GetName()
@@ -49,6 +48,30 @@ namespace TechGurusGroup13
                 case "admin": return "System Administrator";
                 default: return "";
             }
+        }
+
+        // Returns true if there are pending reports
+        // Used by the bell dot in the header
+        public bool HasPendingReports()
+        {
+            if (Session["Role"] == null) return false;
+            if (Session["Role"].ToString() != "admin")
+                return false;
+
+            try
+            {
+                DataTable dt = DBHelper.GetData(
+                    @"SELECT COUNT(*) AS Total
+                      FROM Reports
+                      WHERE Status = 'Pending'");
+
+                if (dt.Rows.Count > 0)
+                    return int.Parse(
+                        dt.Rows[0]["Total"].ToString()) > 0;
+            }
+            catch { }
+
+            return false;
         }
     }
 }

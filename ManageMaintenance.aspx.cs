@@ -25,7 +25,132 @@ namespace TechGurusGroup13
                 LoadMaintTable();
                 LoadBusDropdowns();
                 LoadStatCards();
+                LoadIssuesTable();
+                LoadAlertRoutes();
+                LoadAlertsTable();
             }
+        }
+
+        private void LoadAlertRoutes()
+        {
+            DataTable dt = DBHelper.GetData(
+                @"SELECT RouteID,
+                 RouteID + ' — ' + RouteName
+                     AS DisplayName
+          FROM Route
+          ORDER BY RouteID");
+
+            ddlAlertRoute.DataSource = dt;
+            ddlAlertRoute.DataTextField = "DisplayName";
+            ddlAlertRoute.DataValueField = "RouteID";
+            ddlAlertRoute.DataBind();
+            ddlAlertRoute.Items.Insert(
+                0, new System.Web.UI.WebControls
+                    .ListItem("All Routes", ""));
+        }
+
+        private void LoadAlertsTable()
+        {
+            DataTable dt = DBHelper.GetData(
+                @"SELECT AlertID,
+                 ISNULL(RouteID,'All Routes')
+                     AS RouteID,
+                 AlertType, AlertMessage,
+                 PostedBy, PostedOn
+          FROM ServiceAlerts
+          WHERE IsActive = 1
+          ORDER BY PostedOn DESC");
+
+            gvAlerts.DataSource = dt;
+            gvAlerts.DataBind();
+        }
+
+        protected void btnPostAlert_Click(
+            object sender, EventArgs e)
+        {
+            lblAlertMsg.Text = "";
+
+            if (txtAlertMessage.Text.Trim() == "")
+            {
+                lblAlertMsg.Text =
+                    "⚠️ Please enter an alert message.";
+                return;
+            }
+
+            try
+            {
+                string routeID =
+                    ddlAlertRoute.SelectedValue == ""
+                    ? null
+                    : ddlAlertRoute.SelectedValue;
+
+                DBHelper.Execute(
+                    @"INSERT INTO ServiceAlerts
+              (RouteID, AlertType,
+               AlertMessage, PostedBy)
+              VALUES
+              (@RouteID, @Type,
+               @Message, @By)",
+                    new SqlParameter[]
+                    {
+                new SqlParameter("@RouteID",
+                    (object)routeID ?? DBNull.Value),
+                new SqlParameter("@Type",
+                    ddlAlertType.SelectedValue),
+                new SqlParameter("@Message",
+                    txtAlertMessage.Text.Trim()),
+                new SqlParameter("@By",
+                    Session["Username"].ToString()),
+                    });
+
+                lblAlertMsg.Text =
+                    "✅ Alert posted successfully. " +
+                    "Passengers can see it now.";
+
+                txtAlertMessage.Text = "";
+                LoadAlertsTable();
+            }
+            catch (Exception ex)
+            {
+                lblAlertMsg.Text =
+                    "⚠️ Error: " + ex.Message;
+            }
+        }
+
+        protected void gvAlerts_RowCommand(
+            object sender,
+            GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "ClearAlert")
+            {
+                DBHelper.Execute(
+                    @"UPDATE ServiceAlerts
+              SET IsActive = 0
+              WHERE AlertID = @ID",
+                    new SqlParameter[]
+                    {
+                new SqlParameter("@ID",
+                    e.CommandArgument.ToString())
+                    });
+
+                lblAlertMsg.Text =
+                    "✅ Alert cleared.";
+                LoadAlertsTable();
+            }
+        }
+
+        private void LoadIssuesTable()
+        {
+            DataTable dt = DBHelper.GetData(
+                @"SELECT IssueID, BusID, IssueType,
+                 Priority, ReportedBy,
+                 DateReported, Status,
+                 ISNULL(Notes, '—') AS Notes
+          FROM MaintenanceIssues
+          ORDER BY DateReported DESC");
+
+            gvIssues.DataSource = dt;
+            gvIssues.DataBind();
         }
 
         private void LoadMaintTable()
@@ -204,46 +329,127 @@ namespace TechGurusGroup13
             }
         }
 
-        protected void btnReportIssue_Click(object sender, EventArgs e)
+        protected void btnReportIssue_Click(
+    object sender, EventArgs e)
         {
-            if (ddlIssueBus.SelectedValue == "-- Select Bus --" ||
-                txtIssueDate.Text.Trim()  == "")
+            if (ddlIssueBus.SelectedValue ==
+                    "-- Select Bus --" ||
+                txtIssueDate.Text.Trim() == "")
             {
-                lblIssueMsg.Text = 
-                    "⚠️ Please select a bus and enter a date.";
+                lblIssueMsg.Text =
+                    "⚠️ Please select a bus " +
+                    "and enter a date.";
                 return;
             }
 
+            DateTime issueDate;
+            if (!DateTime.TryParse(
+                txtIssueDate.Text.Trim(), out issueDate))
+            {
+                lblIssueMsg.Text =
+                    "⚠️ Please enter a valid date " +
+                    "(e.g. 2026-08-14).";
+                return;
+            }
+
+            if (issueDate > DateTime.Today)
+            {
+                lblIssueMsg.Text =
+                    "⚠️ Date cannot be in the future.";
+                return;
+            }
+
+            string priority =
+                ddlPriority.SelectedValue;
+
             try
             {
-                // Update bus status to reflect issue
-                string newStatus = 
-                    ddlPriority.SelectedValue.Contains("High")
+                // Save issue to MaintenanceIssues table
+                DBHelper.Execute(
+                    @"INSERT INTO MaintenanceIssues
+              (BusID, ReportedBy, IssueType,
+               Priority, DateReported, Notes)
+              VALUES
+              (@BusID, @By, @Type,
+               @Priority, @Date, @Notes)",
+                    new SqlParameter[]
+                    {
+                new SqlParameter("@BusID",
+                    ddlIssueBus.SelectedValue),
+                new SqlParameter("@By",
+                    Session["Username"].ToString()),
+                new SqlParameter("@Type",
+                    ddlIssueType.SelectedValue),
+                new SqlParameter("@Priority",
+                    priority),
+                new SqlParameter("@Date",
+                    issueDate),
+                new SqlParameter("@Notes",
+                    txtIssueNotes.Text.Trim() == ""
+                    ? (object)DBNull.Value
+                    : txtIssueNotes.Text.Trim()),
+                    });
+
+                // Update bus status based on priority
+                string newStatus =
+                    priority == "High"
                     ? "Maintenance" : "Active";
 
-                SqlParameter[] p =
-                {
-                    new SqlParameter("@Status", newStatus),
-                    new SqlParameter("@BusID",  
-                        ddlIssueBus.SelectedValue),
-                };
-
                 DBHelper.Execute(
-                    @"UPDATE Bus SET Status=@Status 
-                      WHERE BusID=@BusID", p);
+                    @"UPDATE Bus SET Status = @Status
+              WHERE BusID = @BusID",
+                    new SqlParameter[]
+                    {
+                new SqlParameter("@Status",
+                    newStatus),
+                new SqlParameter("@BusID",
+                    ddlIssueBus.SelectedValue),
+                    });
 
-                lblIssueMsg.Text = "✅ Issue reported for " + 
-                    ddlIssueBus.SelectedValue + " — " + 
-                    ddlIssueType.SelectedValue +
-                    ". Bus status updated.";
+                lblIssueMsg.Text =
+                    "✅ Issue reported for " +
+                    ddlIssueBus.SelectedValue +
+                    " — " + ddlIssueType.SelectedValue +
+                    ". " +
+                    (priority == "High"
+                        ? "Bus status set to Maintenance."
+                        : "Bus remains active.");
 
                 txtIssueDate.Text = "";
-                LoadMaintTable();
+                txtIssueNotes.Text = "";
+
+                LoadIssuesTable();
                 LoadStatCards();
+                LoadMaintTable();
             }
             catch (Exception ex)
             {
-                lblIssueMsg.Text = "⚠️ Error: " + ex.Message;
+                lblIssueMsg.Text =
+                    "⚠️ Error: " + ex.Message;
+            }
+        }
+
+        // Mark issue as resolved
+        protected void gvIssues_RowCommand(
+            object sender,
+            GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "ResolveIssue")
+            {
+                DBHelper.Execute(
+                    @"UPDATE MaintenanceIssues
+              SET Status = 'Resolved'
+              WHERE IssueID = @ID",
+                    new SqlParameter[]
+                    {
+                new SqlParameter("@ID",
+                    e.CommandArgument.ToString())
+                    });
+
+                lblIssueMsg.Text =
+                    "✅ Issue marked as resolved.";
+
+                LoadIssuesTable();
             }
         }
     }

@@ -1,0 +1,1 @@
+﻿UPDATE Ticket SET PaymentMethod = 'Card' WHERE PaymentMethod <> 'Card';

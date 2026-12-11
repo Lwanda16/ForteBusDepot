@@ -1,0 +1,2 @@
+﻿SELECT TOP 5 * FROM Reports ORDER BY ReportID DESC;
+DELETE FROM Reports;

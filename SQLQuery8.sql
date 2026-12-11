@@ -1,0 +1,20 @@
+﻿USE ForteBusDepot;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Ticket') AND name = 'BusID')
+BEGIN
+    ALTER TABLE Ticket ADD BusID VARCHAR(10) NULL REFERENCES Bus(BusID) ON DELETE SET NULL;
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Ticket') AND name = 'DriverID')
+BEGIN
+    ALTER TABLE Ticket ADD DriverID VARCHAR(10) NULL REFERENCES Driver(DriverID) ON DELETE SET NULL;
+END
+GO
+
+UPDATE t SET t.BusID = r.BusID
+FROM Ticket t 
+JOIN Route r ON r.RouteID = t.RouteID
+WHERE t.BusID IS NULL;
+GO

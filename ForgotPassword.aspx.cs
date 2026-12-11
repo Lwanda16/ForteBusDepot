@@ -39,11 +39,9 @@ namespace TechGurusGroup13
                 return;
             }
 
-            if (!System.Text.RegularExpressions.Regex.IsMatch(
-                idnum, @"^\d{13}$"))
+            if (!System.Text.RegularExpressions.Regex.IsMatch(idnum, @"^[A-Za-z0-9]{6,20}$"))
             {
-                lblFindError.Text =
-                    "⚠️ ID number must be exactly 13 digits.";
+                lblFindError.Text = "⚠️ Enter your South African ID number or passport number.";
                 return;
             }
 

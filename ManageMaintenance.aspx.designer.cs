@@ -51,6 +51,51 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.Label lblJobsDone;
 
         /// <summary>
+        /// ddlAlertRoute control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlAlertRoute;
+
+        /// <summary>
+        /// ddlAlertType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlAlertType;
+
+        /// <summary>
+        /// txtAlertMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtAlertMessage;
+
+        /// <summary>
+        /// btnPostAlert control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnPostAlert;
+
+        /// <summary>
+        /// lblAlertMsg control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblAlertMsg;
+
+        /// <summary>
         /// ddlMaintBus control.
         /// </summary>
         /// <remarks>
@@ -168,6 +213,15 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.TextBox txtIssueDate;
 
         /// <summary>
+        /// txtIssueNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtIssueNotes;
+
+        /// <summary>
         /// btnReportIssue control.
         /// </summary>
         /// <remarks>
@@ -184,6 +238,24 @@ namespace TechGurusGroup13
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblIssueMsg;
+
+        /// <summary>
+        /// gvAlerts control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvAlerts;
+
+        /// <summary>
+        /// gvIssues control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvIssues;
 
         /// <summary>
         /// gvMaint control.

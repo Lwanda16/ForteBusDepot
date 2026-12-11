@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
+using System.Data.SqlClient;
+using System.Text;
 using System.Web.UI.WebControls;
 
 namespace TechGurusGroup13
@@ -21,309 +19,297 @@ namespace TechGurusGroup13
 
             if (!IsPostBack)
             {
-                LoadAllReports();
+                txtReportDate.Text = DateTime.Today.ToString("yyyy-MM-dd");
+                BindDaily(DateTime.Today);
+
+                gvFuelTrend.DataSource = GetFuelTrends();
+                gvFuelTrend.DataBind();
+                gvDriverPerf.DataSource = GetDriverPerformance();
+                gvDriverPerf.DataBind();
+                gvDueList.DataSource = GetDueList();
+                gvDueList.DataBind();
+
+                LoadMaintDetailModal();
+                LoadFuelDetailModal();
             }
         }
 
-        private void LoadAllReports()
+        // ── 1. DAILY ROUTE COMPLETION SUMMARY ─────────────
+        private DataTable GetDailyRoutes(DateTime day)
         {
-            LoadRouteReport();
-            LoadFuelReport();
-            LoadDriverReport();
-            LoadMaintenanceReport();
+            return DBHelper.GetData(
+                @"SELECT RouteID AS [Route], RouteName AS [Route name],
+                         ShiftsScheduled   AS [Shifts scheduled],
+                         TripsCompleted    AS [Trips completed],
+                         TripsInProgress   AS [Trips in progress],
+                         PassengersCarried AS [Passengers carried],
+                         TicketsSold       AS [Tickets sold],
+                         TicketsBoarded    AS [Tickets boarded],
+                         CASE WHEN ShiftsScheduled = 0 THEN 'Not scheduled'
+                              WHEN TripsCompleted >= ShiftsScheduled THEN 'Completed'
+                              WHEN TripsCompleted + TripsInProgress > 0 THEN 'In progress'
+                              ELSE 'Not started' END AS [Completion status]
+                  FROM (
+                      SELECT r.RouteID, r.RouteName,
+                        (SELECT COUNT(*) FROM Shift s
+                          WHERE s.RouteID = r.RouteID
+                            AND s.ShiftDate = @D) AS ShiftsScheduled,
+                        (SELECT COUNT(*) FROM TripLog t
+                          JOIN Shift s ON s.ShiftID = t.ShiftID
+                          WHERE s.RouteID = r.RouteID
+                            AND CAST(t.StartTime AS DATE) = @D
+                            AND t.Status = 'Completed') AS TripsCompleted,
+                        (SELECT COUNT(*) FROM TripLog t
+                          JOIN Shift s ON s.ShiftID = t.ShiftID
+                          WHERE s.RouteID = r.RouteID
+                            AND CAST(t.StartTime AS DATE) = @D
+                            AND t.Status = 'In Progress') AS TripsInProgress,
+                        (SELECT ISNULL(SUM(t.PassengersBoarded),0) FROM TripLog t
+                          JOIN Shift s ON s.ShiftID = t.ShiftID
+                          WHERE s.RouteID = r.RouteID
+                            AND CAST(t.StartTime AS DATE) = @D
+                            AND t.Status = 'Completed') AS PassengersCarried,
+                        (SELECT COUNT(*) FROM Ticket k
+                          WHERE k.RouteID = r.RouteID
+                            AND CAST(k.IssueDateTime AS DATE) = @D) AS TicketsSold,
+                        (SELECT COUNT(*) FROM Ticket k
+                          WHERE k.RouteID = r.RouteID AND k.IsUsed = 1
+                            AND CAST(k.UsedOn AS DATE) = @D) AS TicketsBoarded
+                      FROM Route r
+                  ) x
+                  ORDER BY RouteID",
+                new SqlParameter[] { new SqlParameter("@D", day.Date) });
         }
 
-        // ── REPORT 1: ROUTE SUMMARY ───────────────────────
-        private void LoadRouteReport()
+        private void BindDaily(DateTime day)
         {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT
-                    COUNT(*) AS Total,
-                    SUM(CASE WHEN Status='Active' 
-                        THEN 1 ELSE 0 END) AS Active,
-                    SUM(CASE WHEN Status != 'Active' 
-                        THEN 1 ELSE 0 END) AS Inactive,
-                    SUM(CASE WHEN BusID IS NOT NULL 
-                        THEN 1 ELSE 0 END) AS WithBus,
-                    SUM(CASE WHEN BusID IS NULL 
-                        THEN 1 ELSE 0 END) AS NoBus
-                  FROM Route");
+            gvDailyRoutes.DataSource = GetDailyRoutes(day);
+            gvDailyRoutes.DataBind();
+        }
 
-            if (dt.Rows.Count > 0)
+        // ── 2. FUEL EFFICIENCY TRENDS ─────────────────────
+        private DataTable GetFuelTrends()
+        {
+            return DBHelper.GetData(
+                @"SELECT BusID AS [Bus],
+                         FORMAT(FuelDate,'yyyy-MM') AS [Month],
+                         COUNT(*) AS [Fill-ups],
+                         CAST(SUM(LitresFilled) AS DECIMAL(10,1)) AS [Litres],
+                         ISNULL(SUM(CASE WHEN Km > 0 THEN Km END),0) AS [Km travelled],
+                         CAST(SUM(CASE WHEN Km > 0 THEN Km END)
+                              / NULLIF(SUM(CASE WHEN Km > 0
+                                    THEN LitresFilled END),0)
+                              AS DECIMAL(6,2)) AS [Km per litre],
+                         CAST(SUM(LitresFilled * CostPerLitre)
+                              AS DECIMAL(10,2)) AS [Fuel cost (R)]
+                  FROM (
+                      SELECT FuelLogID, BusID, FuelDate, LitresFilled, CostPerLitre,
+                             OdometerReading - LAG(OdometerReading) OVER
+                                 (PARTITION BY BusID
+                                  ORDER BY FuelDate, FuelLogID) AS Km
+                      FROM FuelLog
+                  ) f
+                  GROUP BY BusID, FORMAT(FuelDate,'yyyy-MM')
+                  ORDER BY [Month] DESC, [Bus]");
+        }
+
+        // ── 3. DRIVER PERFORMANCE ─────────────────────────
+        private DataTable GetDriverPerformance()
+        {
+            return DBHelper.GetData(
+                @"SELECT d.DriverID AS [Driver ID], d.FullName AS [Name],
+                         d.Status AS [Status],
+                         (SELECT COUNT(*) FROM Shift s
+                           WHERE s.DriverID = d.DriverID) AS [Shifts assigned],
+                         (SELECT COUNT(*) FROM TripLog t
+                           JOIN Shift s ON s.ShiftID = t.ShiftID
+                           WHERE s.DriverID = d.DriverID
+                             AND t.Status = 'Completed') AS [Trips completed],
+                         (SELECT ISNULL(SUM(t.PassengersBoarded),0) FROM TripLog t
+                           JOIN Shift s ON s.ShiftID = t.ShiftID
+                           WHERE s.DriverID = d.DriverID
+                             AND t.Status = 'Completed') AS [Passengers carried],
+                         (SELECT COUNT(*) FROM Ticket k
+                           WHERE k.UsedByDriver = d.FullName) AS [Tickets verified],
+                         (SELECT COUNT(*) FROM MaintenanceIssues i
+                           WHERE i.ReportedBy = d.FullName) AS [Faults reported]
+                  FROM Driver d
+                  ORDER BY [Trips completed] DESC, d.DriverID");
+        }
+
+        // ── 4. MAINTENANCE DUE / OVERDUE ──────────────────
+        private DataTable GetDueList()
+        {
+            return DBHelper.GetData(
+                @"SELECT b.BusID AS [Bus], b.Status AS [Bus status],
+                         ISNULL(m.ServiceType,'-') AS [Last service],
+                         ISNULL(FORMAT(m.DatePerformed,'dd MMM yyyy'),'-')
+                             AS [Serviced on],
+                         ISNULL(FORMAT(m.NextDueDate,'dd MMM yyyy'),'-')
+                             AS [Next due],
+                         CASE WHEN m.NextDueDate IS NULL THEN '-'
+                              ELSE CAST(DATEDIFF(day, GETDATE(), m.NextDueDate)
+                                        AS VARCHAR(10)) END AS [Days until due],
+                         CASE WHEN m.NextDueDate IS NULL THEN 'No service record'
+                              WHEN m.NextDueDate < GETDATE() THEN 'Overdue'
+                              WHEN DATEDIFF(day, GETDATE(), m.NextDueDate) <= 7
+                                   THEN 'Due soon'
+                              ELSE 'OK' END AS [Priority]
+                  FROM Bus b
+                  LEFT JOIN (
+                      SELECT l.BusID, l.ServiceType, l.DatePerformed, l.NextDueDate
+                      FROM MaintenanceLog l
+                      JOIN (SELECT BusID, MAX(DatePerformed) AS LastDate
+                            FROM MaintenanceLog GROUP BY BusID) x
+                        ON x.BusID = l.BusID AND x.LastDate = l.DatePerformed
+                  ) m ON m.BusID = b.BusID
+                  ORDER BY CASE WHEN m.NextDueDate IS NULL THEN 1 ELSE 0 END,
+                           m.NextDueDate");
+        }
+
+        protected void gvDueList_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType != DataControlRowType.DataRow) return;
+            TableCell c = e.Row.Cells[e.Row.Cells.Count - 1];
+            c.Font.Bold = true;
+            if (c.Text == "Overdue")
+                c.ForeColor = System.Drawing.Color.FromArgb(139, 32, 32);
+            else if (c.Text == "Due soon")
+                c.ForeColor = System.Drawing.Color.FromArgb(122, 80, 0);
+            else if (c.Text == "OK")
+                c.ForeColor = System.Drawing.Color.FromArgb(28, 61, 30);
+        }
+
+        // ── BUTTONS ───────────────────────────────────────
+        protected void btnShowDate_Click(object sender, EventArgs e)
+        {
+            DateTime d;
+            if (!DateTime.TryParse(txtReportDate.Text.Trim(), out d))
             {
-                lblTotalRoutes.Text =
-                    dt.Rows[0]["Total"].ToString();
-                lblActiveRoutes.Text =
-                    dt.Rows[0]["Active"].ToString();
-                lblInactiveRoutes.Text =
-                    dt.Rows[0]["Inactive"].ToString();
-                lblRoutesWithBus.Text =
-                    dt.Rows[0]["WithBus"].ToString();
-                lblRoutesNoBus.Text =
-                    dt.Rows[0]["NoBus"].ToString();
+                lblExportMsg.Text = "⚠️ Enter a valid date (YYYY-MM-DD).";
+                return;
             }
+            lblExportMsg.Text = "";
+            BindDaily(d);
         }
 
-        // ── REPORT 2: FUEL EFFICIENCY ─────────────────────
-        private void LoadFuelReport()
+        private DateTime ChosenDate()
         {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT
-                    COUNT(*)             AS Records,
-                    ISNULL(SUM(LitresFilled), 0) AS TotalL,
-                    ISNULL(SUM(LitresFilled * CostPerLitre), 0) 
-                        AS TotalCost,
-                    ISNULL(AVG(CostPerLitre), 0) AS AvgCost
-                  FROM FuelLog");
-
-            if (dt.Rows.Count > 0)
-            {
-                lblFuelRecords.Text =
-                    dt.Rows[0]["Records"].ToString();
-                lblTotalLitres.Text =
-                    dt.Rows[0]["TotalL"].ToString() + " L";
-                lblTotalFuelCost.Text = "R" +
-                    string.Format("{0:N2}",
-                        dt.Rows[0]["TotalCost"]);
-                lblAvgCost.Text = "R" +
-                    string.Format("{0:N2}",
-                        dt.Rows[0]["AvgCost"]);
-            }
-
-            // Load fuel detail table
-            DataTable fuel = DBHelper.GetData(
-                @"SELECT BusID, FuelDate, LitresFilled,
-                         CostPerLitre,
-                         LitresFilled * CostPerLitre AS TotalCost,
-                         StationName
-                  FROM FuelLog
-                  ORDER BY FuelDate DESC");
-
-            gvFuelReport.DataSource = fuel;
-            gvFuelReport.DataBind();
+            DateTime d;
+            return DateTime.TryParse(txtReportDate.Text.Trim(), out d)
+                ? d : DateTime.Today;
         }
 
-        // ── REPORT 3: DRIVER PERFORMANCE ──────────────────
-        private void LoadDriverReport()
-        {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT
-                    COUNT(*) AS Total,
-                    SUM(CASE WHEN Status='On Duty' 
-                        THEN 1 ELSE 0 END) AS OnDuty,
-                    SUM(CASE WHEN Status='Off Duty' 
-                        THEN 1 ELSE 0 END) AS OffDuty,
-                    SUM(CASE WHEN Status='On Leave' 
-                        THEN 1 ELSE 0 END) AS OnLeave
-                  FROM Driver");
-
-            if (dt.Rows.Count > 0)
-            {
-                lblTotalDrivers.Text =
-                    dt.Rows[0]["Total"].ToString();
-                lblOnDuty.Text =
-                    dt.Rows[0]["OnDuty"].ToString();
-                lblOffDuty.Text =
-                    dt.Rows[0]["OffDuty"].ToString();
-                lblOnLeave.Text =
-                    dt.Rows[0]["OnLeave"].ToString();
-            }
-
-            DataTable shifts = DBHelper.GetData(
-                "SELECT COUNT(*) AS Total FROM Shift");
-            if (shifts.Rows.Count > 0)
-                lblTotalShifts.Text =
-                    shifts.Rows[0]["Total"].ToString();
-        }
-
-        // ── REPORT 4: MAINTENANCE DUE LIST ────────────────
-        private void LoadMaintenanceReport()
-        {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT
-                    COUNT(*) AS Total,
-                    SUM(CASE WHEN NextDueDate < GETDATE() 
-                        THEN 1 ELSE 0 END) AS Overdue,
-                    SUM(CASE WHEN DATEDIFF(day,GETDATE(),
-                        NextDueDate) BETWEEN 0 AND 7 
-                        THEN 1 ELSE 0 END) AS DueSoon,
-                    ISNULL(SUM(Cost), 0) AS TotalCost
-                  FROM MaintenanceLog");
-
-            if (dt.Rows.Count > 0)
-            {
-                lblTotalRecords.Text =
-                    dt.Rows[0]["Total"].ToString();
-                lblOverdueCount.Text =
-                    dt.Rows[0]["Overdue"].ToString();
-                lblDueSoon.Text =
-                    dt.Rows[0]["DueSoon"].ToString();
-                lblTotalMaintCost.Text = "R" +
-                    string.Format("{0:N2}",
-                        dt.Rows[0]["TotalCost"]);
-            }
-
-            // Load maintenance detail table
-            DataTable maint = DBHelper.GetData(
-                @"SELECT BusID, ServiceType,
-                         DatePerformed, NextDueDate,
-                         DATEDIFF(day, GETDATE(), NextDueDate) 
-                             AS DaysUntilDue,
-                         MechanicName, Cost
-                  FROM MaintenanceLog
-                  ORDER BY NextDueDate ASC");
-
-            gvMaintReport.DataSource = maint;
-            gvMaintReport.DataBind();
-        }
-
-        // ── EXPORT 1: ROUTE SUMMARY ───────────────────────────────
         protected void btnExport1_Click(object sender, EventArgs e)
         {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT RouteID, RouteName, StartPoint,
-                 EndPoint, TotalStops, Distance,
-                 Frequency, Status,
-                 ISNULL(BusID, 'Not Assigned') AS BusID
-          FROM Route
-          ORDER BY RouteID");
-
-            ExportToCSV(dt, "Route_Summary_Report");
+            DateTime d = ChosenDate();
+            ExportToCSV(GetDailyRoutes(d),
+                "Daily_Route_Completion_" + d.ToString("yyyyMMdd"));
         }
-
-        // ── EXPORT 2: FUEL EFFICIENCY ─────────────────────────────
         protected void btnExport2_Click(object sender, EventArgs e)
-        {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT BusID,
-                 FORMAT(FuelDate,'dd MMM yyyy') AS FuelDate,
-                 LitresFilled,
-                 CostPerLitre,
-                 CAST(LitresFilled * CostPerLitre
-                      AS DECIMAL(8,2)) AS TotalCost,
-                 OdometerReading,
-                 StationName
-          FROM FuelLog
-          ORDER BY FuelDate DESC");
-
-            ExportToCSV(dt, "Fuel_Efficiency_Report");
-        }
-
-        // ── EXPORT 3: DRIVER REPORT ───────────────────────────────
+        { ExportToCSV(GetFuelTrends(), "Fuel_Efficiency_Trends"); }
         protected void btnExport3_Click(object sender, EventArgs e)
-        {
-            DataTable dt = DBHelper.GetData(
-                @"SELECT d.DriverID, d.FullName,
-                 d.LicenceCode, d.Phone,
-                 d.Status,
-                 FORMAT(d.LicenceExpiry,'dd MMM yyyy')
-                     AS LicenceExpiry,
-                 COUNT(s.ShiftID) AS TotalShifts
-          FROM Driver d
-          LEFT JOIN Shift s ON d.DriverID = s.DriverID
-          GROUP BY d.DriverID, d.FullName,
-                   d.LicenceCode, d.Phone,
-                   d.Status, d.LicenceExpiry
-          ORDER BY d.DriverID");
-
-            ExportToCSV(dt, "Driver_Performance_Report");
-        }
-
-        // ── EXPORT 4: MAINTENANCE DUE LIST ───────────────────────
+        { ExportToCSV(GetDriverPerformance(), "Driver_Performance_Report"); }
         protected void btnExport4_Click(object sender, EventArgs e)
+        { ExportToCSV(GetDueList(), "Maintenance_Due_Overdue_List"); }
+
+        // ── DETAIL MODALS (unchanged) ─────────────────────
+        private void LoadMaintDetailModal()
         {
             DataTable dt = DBHelper.GetData(
-                @"SELECT m.BusID, m.ServiceType,
-                 FORMAT(m.DatePerformed,'dd MMM yyyy')
-                     AS DatePerformed,
-                 FORMAT(m.NextDueDate,'dd MMM yyyy')
-                     AS NextDueDate,
-                 DATEDIFF(day, GETDATE(), m.NextDueDate)
-                     AS DaysUntilDue,
-                 m.MechanicName,
-                 m.Cost,
-                 CASE
-                     WHEN m.NextDueDate < GETDATE()
-                          THEN 'OVERDUE'
-                     WHEN DATEDIFF(day,GETDATE(),
-                          m.NextDueDate) <= 7
-                          THEN 'DUE SOON'
-                     ELSE 'OK'
-                 END AS Priority
-          FROM MaintenanceLog m
-          ORDER BY m.NextDueDate ASC");
+                @"SELECT BusID, ServiceType, DatePerformed, NextDueDate,
+                         MechanicName, Cost,
+                         CASE WHEN NextDueDate < GETDATE() THEN 'Overdue'
+                              WHEN DATEDIFF(day, GETDATE(), NextDueDate) <= 7
+                                   THEN 'Due Soon'
+                              ELSE 'OK' END AS Priority
+                  FROM MaintenanceLog
+                  ORDER BY DatePerformed DESC");
 
-            ExportToCSV(dt, "Maintenance_Due_Report");
+            gvMaintDetail.DataSource = dt;
+            gvMaintDetail.DataBind();
+
+            decimal total = 0;
+            var buses = new System.Collections.Generic.HashSet<string>();
+            foreach (DataRow r in dt.Rows)
+            {
+                total += Convert.ToDecimal(r["Cost"]);
+                buses.Add(r["BusID"].ToString());
+            }
+            lblMTotalServices.Text = dt.Rows.Count.ToString();
+            lblMTotalCost.Text = total.ToString("N2");
+            lblMBusesServiced.Text = buses.Count.ToString();
+            lblMAvgCost.Text = dt.Rows.Count > 0
+                ? (total / dt.Rows.Count).ToString("N2") : "0.00";
         }
 
-        // ── SHARED CSV EXPORT METHOD ──────────────────────────────
+        private void LoadFuelDetailModal()
+        {
+            DataTable dt = DBHelper.GetData(
+                @"SELECT BusID, FuelDate, LitresFilled, CostPerLitre,
+                         LitresFilled * CostPerLitre AS TotalCost,
+                         OdometerReading, StationName
+                  FROM FuelLog ORDER BY FuelDate DESC");
+
+            gvFuelDetail.DataSource = dt;
+            gvFuelDetail.DataBind();
+
+            decimal litres = 0, cost = 0;
+            foreach (DataRow r in dt.Rows)
+            {
+                litres += Convert.ToDecimal(r["LitresFilled"]);
+                cost += Convert.ToDecimal(r["TotalCost"]);
+            }
+            lblFTotalFillUps.Text = dt.Rows.Count.ToString();
+            lblFTotalLitres.Text = litres.ToString("N1");
+            lblFFuelCost.Text = cost.ToString("N2");
+            lblFAvgCost.Text = litres > 0
+                ? (cost / litres).ToString("N2") : "0.00";
+        }
+
+        // ── SHARED CSV EXPORT ─────────────────────────────
         private void ExportToCSV(DataTable dt, string fileName)
         {
             if (dt == null || dt.Rows.Count == 0)
             {
-                // No data — show message instead of empty file
-                lblR1Export.Text =
-                    "⚠️ No data available to export yet. " +
-                    "Add data to the system first.";
-                lblR2Export.Text = lblR1Export.Text;
-                lblR3Export.Text = lblR1Export.Text;
-                lblR4Export.Text = lblR1Export.Text;
+                lblExportMsg.Text = "⚠️ No data to export yet.";
                 return;
             }
 
-            System.Text.StringBuilder sb =
-                new System.Text.StringBuilder();
-
-            // ── HEADER ROW ────────────────────────────────────────
-            sb.AppendLine(
-                "Forte Bus Depot & Transit Management System");
-            sb.AppendLine(
-                "Report: " + fileName.Replace("_", " "));
-            sb.AppendLine(
-                "Generated: " +
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Forte Bus Depot & Transit Management System");
+            sb.AppendLine("Report: " + fileName.Replace("_", " "));
+            sb.AppendLine("Generated: " +
                 DateTime.Now.ToString("dd MMMM yyyy HH:mm"));
-            sb.AppendLine(
-                "Generated By: " +
+            sb.AppendLine("Generated By: " +
                 (Session["Username"] != null
-                    ? Session["Username"].ToString()
-                    : "System Administrator"));
+                    ? Session["Username"].ToString() : "System Administrator"));
             sb.AppendLine("");
 
-            // ── COLUMN HEADERS ────────────────────────────────────
             for (int i = 0; i < dt.Columns.Count; i++)
             {
-                sb.Append("\"" +
-                    dt.Columns[i].ColumnName + "\"");
-                if (i < dt.Columns.Count - 1)
-                    sb.Append(",");
+                sb.Append("\"" + dt.Columns[i].ColumnName + "\"");
+                if (i < dt.Columns.Count - 1) sb.Append(",");
             }
             sb.AppendLine("");
 
-            // ── DATA ROWS ─────────────────────────────────────────
-            foreach (System.Data.DataRow row in dt.Rows)
+            foreach (DataRow row in dt.Rows)
             {
                 for (int i = 0; i < dt.Columns.Count; i++)
                 {
-                    string value = row[i] == DBNull.Value
-                        ? ""
-                        : row[i].ToString()
-                            .Replace("\"", "\"\"");
-                    sb.Append("\"" + value + "\"");
-                    if (i < dt.Columns.Count - 1)
-                        sb.Append(",");
+                    string v = row[i] == DBNull.Value ? ""
+                        : row[i].ToString().Replace("\"", "\"\"");
+                    sb.Append("\"" + v + "\"");
+                    if (i < dt.Columns.Count - 1) sb.Append(",");
                 }
                 sb.AppendLine("");
             }
 
-            // ── SEND TO BROWSER AS FILE DOWNLOAD ──────────────────
-            string fullFileName = fileName + "_" +
-                DateTime.Now.ToString("yyyyMMdd_HHmm") + ".csv";
-
             Response.Clear();
             Response.ContentType = "text/csv";
-            Response.AddHeader(
-                "Content-Disposition",
-                "attachment; filename=\"" + fullFileName + "\"");
+            Response.AddHeader("Content-Disposition",
+                "attachment; filename=\"" + fileName + "_" +
+                DateTime.Now.ToString("yyyyMMdd_HHmm") + ".csv\"");
             Response.Write(sb.ToString());
             Response.End();
         }

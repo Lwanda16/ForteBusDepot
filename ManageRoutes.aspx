@@ -8,7 +8,8 @@
     ContentPlaceHolderID="MainContent" runat="server">
 
     <div class="two-col">
-
+        </div>
+    
         <!-- CREATE ROUTE -->
         <div class="panel">
             <div class="panel-head">
@@ -85,72 +86,103 @@
             <div class="panel-body">
                 <div class="form-grid">
                     <div class="form-field">
-    <label>Select Route</label>
-    <asp:DropDownList ID="ddlAssignRoute" runat="server">
-    </asp:DropDownList>
-</div>
-<div class="form-field">
-    <label>Assign Bus</label>
-    <asp:DropDownList ID="ddlAssignBus" runat="server">
-    </asp:DropDownList>
-</div>
-                    <div class="form-field">
-                        <label>Effective Date</label>
-                        <asp:TextBox ID="txtEffectiveDate" 
-                            runat="server" 
-                            placeholder="DD/MM/YYYY" />
+                        <label>Select Route</label>
+                        <asp:DropDownList ID="ddlAssignRoute" runat="server">
+                        </asp:DropDownList>
                     </div>
                     <div class="form-field">
-                        <label>Shift</label>
-                        <asp:DropDownList ID="ddlShift" runat="server">
-                            <asp:ListItem>06:00 – 14:00</asp:ListItem>
-                            <asp:ListItem>14:00 – 22:00</asp:ListItem>
-                            <asp:ListItem>Full Day</asp:ListItem>
+                        <label>Assign Bus</label>
+                        <asp:DropDownList ID="ddlAssignBus" runat="server">
                         </asp:DropDownList>
                     </div>
                 </div>
                 <div class="form-actions">
                     <asp:Button ID="btnAssignRoute" runat="server" 
-                        Text="Assign Route" CssClass="btn btn-amber"
+                        Text="Assign Bus to Route" CssClass="btn btn-amber"
                         OnClick="btnAssignRoute_Click" />
                 </div>
                 <asp:Label ID="lblAssignMsg" runat="server" 
                     CssClass="success-msg" />
             </div>
-
-            <!-- CURRENT ASSIGNMENTS -->
-            <div class="panel-head" style="margin-top:1px;">
-                <span class="panel-title">
-                    Current Route Assignments
-                </span>
-            </div>
-            <asp:GridView ID="gvRoutes" runat="server"
-    CssClass="data-table"
-    AutoGenerateColumns="false"
-    EmptyDataText="No routes created yet."
-    GridLines="None">
-    <Columns>
-        <asp:BoundField DataField="RouteID" 
-            HeaderText="ID" />
-        <asp:BoundField DataField="RouteName" 
-            HeaderText="Route Name" />
-        <asp:BoundField DataField="StartPoint" 
-            HeaderText="From" />
-        <asp:BoundField DataField="EndPoint" 
-            HeaderText="To" />
-        <asp:BoundField DataField="TotalStops" 
-            HeaderText="Stops" />
-        <asp:BoundField DataField="Distance" 
-            HeaderText="km" />
-        <asp:BoundField DataField="Frequency" 
-            HeaderText="Frequency" />
-        <asp:BoundField DataField="Status" 
-            HeaderText="Status" />
-        <asp:BoundField DataField="BusID" 
-            HeaderText="Bus" />
-    </Columns>
-</asp:GridView>
         </div>
-    </div>
+
+   <!-- CURRENT ASSIGNMENTS -->
+
+    <div style="margin-top:20px;max-width:400px;">
+    <button type="button"
+            onclick="openDataModal(
+                '🗺 Route Assignments',
+                'routeData')"
+            style="display:flex;
+                   align-items:center;
+                   gap:16px;
+                   background:#1C3D1E;
+                   border-radius:14px;
+                   padding:20px 24px;
+                   cursor:pointer;
+                   border:none;
+                   width:100%;
+                   text-align:left;
+                   transition:background 0.18s;
+                   text-decoration:none;"
+            onmouseover="this.style.background='#2A5230'"
+            onmouseout="this.style.background='#1C3D1E'">
+        <div style="font-size:28px;
+                    flex-shrink:0;
+                    width:48px;
+                    height:48px;
+                    background:rgba(212,160,23,0.18);
+                    border-radius:12px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;">
+            🗺
+        </div>
+        <div style="flex:1;">
+            <div style="font-size:16px;
+                        font-weight:700;
+                        color:#e8d5a3;
+                        margin-bottom:4px;">
+                View Route Assignments
+            </div>
+            <div style="font-size:13px;
+                        color:#8ab88a;
+                        line-height:1.4;">
+                See all routes and
+                their assigned buses
+            </div>
+        </div>
+        <div style="font-size:20px;
+                    color:#e8d5a3;
+                    opacity:0.6;">
+            →
+        </div>
+    </button>
+</div>
+
+<div id="routeData" style="display:none;">
+    <asp:GridView ID="gvRoutes" runat="server"
+        CssClass="data-table"
+        AutoGenerateColumns="false"
+        EmptyDataText="No routes created yet."
+        GridLines="None">
+        <Columns>
+            <asp:BoundField DataField="RouteID"
+                HeaderText="Route ID"/>
+            <asp:BoundField DataField="RouteName"
+                HeaderText="Name"/>
+            <asp:BoundField DataField="StartPoint"
+                HeaderText="From"/>
+            <asp:BoundField DataField="EndPoint"
+                HeaderText="To"/>
+            <asp:BoundField DataField="Frequency"
+                HeaderText="Frequency"/>
+            <asp:BoundField DataField="Status"
+                HeaderText="Status"/>
+            <asp:BoundField DataField="AssignedBus"
+                HeaderText="Bus"/>
+        </Columns>
+    </asp:GridView>
+</div>
 
 </asp:Content>

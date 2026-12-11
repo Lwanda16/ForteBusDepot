@@ -1,4 +1,6 @@
-﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="TechGurusGroup13.SiteMaster" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true"
+    CodeBehind="Site.master.cs"
+    Inherits="TechGurusGroup13.SiteMaster" %>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -15,14 +17,38 @@
 <body>
 <form id="form1" runat="server">
 
-<!-- ══ HEADER ══════════════════════════════════════════════ -->
+<!-- ══ HEADER ══════════════════════════════════════════ -->
 <header class="sh">
-    <div class="sh-left">
+
+    <!-- LEFT: LOGO -->
+    <a href="<%= ResolveUrl("~/Default.aspx") %>"
+       style="text-decoration:none;
+              display:flex;flex-direction:column;
+              gap:2px;flex-shrink:0;">
         <span class="sh-title">FORTE BUS</span>
-        <span class="sh-sub">Transit Management System</span>
-    </div>
+        <span class="sh-sub">
+            Transit Management System
+        </span>
+    </a>
+
+    <!-- NAV LINKS -->
+    <nav class="nav-links" style="display: flex; align-items: center; gap: 2px; justify-content: flex-end; margin-left: auto; list-style: none;">
+        <a href="<%= ResolveUrl("~/Dashboard.aspx") %>"> Dashboard</a>
+        <a href="<%= ResolveUrl("~/ManageBus.aspx") %>"> Buses</a>
+        <a href="<%= ResolveUrl("~/ManageRoutes.aspx") %>"> Routes</a>
+        <a href="<%= ResolveUrl("~/ManageDrivers.aspx") %>"> Drivers</a>
+        <a href="<%= ResolveUrl("~/ManageMaintenance.aspx") %>"> Maintenance</a>
+        <a href="<%= ResolveUrl("~/Reports.aspx") %>"> Reports</a>
+        <a href="<%= ResolveUrl("~/ManageUsers.aspx") %>"> Users</a>
+    </nav>
+
+    <!-- RIGHT: PROFILE -->
     <div class="sh-right">
-        <span class="sh-bell"></span>
+        <span class="sh-bell">
+            <% if(HasPendingReports()) { %>
+            <span class="sh-bell-dot"></span>
+            <% } %>
+        </span>
         <div class="sh-btn" onclick="toggleDD(event)">
             <div class="sh-av">
                 <%= GetInitial() %>
@@ -35,8 +61,10 @@
                     System Administrator
                 </span>
             </div>
-            <span class="sh-caret">▾</span>
+            <span class="sh-caret">☰</span>
         </div>
+
+        <!-- DROPDOWN -->
         <div class="sh-dd" id="shDD">
             <div class="sh-dd-card">
                 <div class="sh-dd-av">
@@ -52,103 +80,306 @@
                 </div>
             </div>
             <div class="sh-line"></div>
-            <a href="/UserProfile.aspx" class="sh-item">
+            <a href="<%= ResolveUrl("~/Default.aspx") %>"
+               class="sh-item">
+                🏠 Home Page
+            </a>
+            <a href="<%= ResolveUrl("~/UserProfile.aspx") %>"
+               class="sh-item">
                 👤 View My Profile
             </a>
             <div class="sh-line"></div>
-            <a href="/Login.aspx"
+            <a href="<%= ResolveUrl("~/Login.aspx") %>"
                class="sh-item sh-item-out">
                 🚪 Sign Out
             </a>
         </div>
     </div>
+
 </header>
 
-<!-- ══ SHELL ════════════════════════════════════════════════ -->
-<div class="shell">
-
-    <aside class="sidebar">
-        <div class="logo-block">
-            <div class="logo-title"></div>
-            <div class="logo-sub">
-            </div>
-        </div>
-        <nav class="nav">
-            <div class="nav-section">Overview</div>
-            <a href="/Dashboard.aspx" class="nav-item">
-                <span class="nav-icon">⬡</span> Dashboard
-            </a>
-            <div class="nav-section">
-                Fleet Management
-            </div>
-            <a href="/ManageBus.aspx" class="nav-item">
-                <span class="nav-icon">🚌</span> Manage Bus
-            </a>
-            <a href="/ManageRoutes.aspx" class="nav-item">
-                <span class="nav-icon">🗺</span>
-                Manage Routes
-            </a>
-            <a href="/ManageDrivers.aspx" class="nav-item">
-                <span class="nav-icon">👤</span>
-                Manage Drivers
-            </a>
-            <a href="/ManageMaintenance.aspx"
-               class="nav-item">
-                <span class="nav-icon">🔧</span>
-                Manage Maintenance
-            </a>
-            <div class="nav-section">Reports</div>
-            <a href="/Reports.aspx" class="nav-item">
-                <span class="nav-icon">📊</span> Reports
-            </a>
-            <div class="nav-section">Users</div>
-            <a href="/ManageUsers.aspx" class="nav-item">
-                <span class="nav-icon">👥</span>
-                Manage Users
-            </a>
-        </nav>
-        <div class="sidebar-footer">
-            <span class="status-dot"></span> SYSTEM ONLINE
-            <div style="margin-top:6px;font-size:10px;">
-                Logged in as:
-                <strong style="color:#e8d5a3;">
-                    <%= GetName() %>
-                </strong>
-            </div>
-        </div>
-    </aside>
-
-    <div class="main">
-        <div class="page-content">
-            <asp:ContentPlaceHolder
-                ID="MainContent" runat="server"/>
-        </div>
+<!-- ══ PAGE CONTENT ════════════════════════════════════ -->
+<div class="main-no-sidebar">
+    <div class="page-content">
+        <asp:ContentPlaceHolder
+            ID="MainContent" runat="server"/>
     </div>
-
 </div>
 
-<!-- ══ FOOTER ═══════════════════════════════════════════════ -->
-<footer class="sf">
-    <span class="sf-copy">
-        © <%= DateTime.Now.Year %>
-        Forte Bus Depot. All rights reserved.
-    </span>
-    <span class="sf-links">
-        <a href="/Login.aspx">Sign Out</a>
-    </span>
+<!-- ══ GLOBAL DATA MODAL OVERLAY (EXPANDED WIDER) ═══════════════════════ -->
+<div id="dataModalOverlay" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
+    <div class="modal-box" style="background:#0f2210; border:1px solid rgba(212,160,23,0.3); border-radius:16px; padding:24px; max-width:1300px; width:95%; max-height:85vh; overflow-y:auto; box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+            <h3 id="modalTitle" style="margin:0; color:#e8d5a3; font-size:18px; font-weight:700;">Data Records</h3>
+            <button type="button" onclick="closeDataModal()" style="background:transparent; border:none; color:#8ab88a; font-size:22px; cursor:pointer; padding:0 8px;">✕</button>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<!-- ══ FOOTER ══════════════════════════════════════════ -->
+<footer style="background:#0f2210;
+               padding:60px 40px 32px;
+               margin-top:48px;">
+    <div style="max-width:1100px;margin:0 auto;">
+        <div style="display:grid;
+                    grid-template-columns:2fr 1fr 1fr 1fr;
+                    gap:48px;margin-bottom:48px;">
+            <div>
+                <div style="font-size:20px;font-weight:900;
+                            color:#e8d5a3;letter-spacing:2.5px;
+                            margin-bottom:6px;">
+                    FORTE BUS
+                </div>
+                <div style="font-size:9px;color:#5a7a5a;
+                            letter-spacing:1.5px;
+                            text-transform:uppercase;
+                            margin-bottom:18px;">
+                    Transit Management System
+                </div>
+                <div style="font-size:13px;color:#5a7a5a;
+                            line-height:1.75;max-width:280px;">
+                    Forte Bus Depot has connected communities
+                    across East London and the Eastern Cape
+                    since 2026. Safe, reliable and affordable
+                    public transport for everyone.
+                </div>
+            </div>
+            <div>
+                <div style="font-size:11px;font-weight:700;
+                            letter-spacing:2px;
+                            text-transform:uppercase;
+                            color:#8ab88a;margin-bottom:20px;">
+                    System
+                </div>
+                <div style="display:flex;flex-direction:column;
+                            gap:12px;">
+                    <a href="/Default.aspx"
+                       style="font-size:13px;color:#4a6a4c;
+                              text-decoration:none;">
+                        Home Page
+                    </a>
+                    <div style="display:flex;gap:20px;">
+                    <a href="/Login.aspx"
+                       style="font-size:12px;color:#3a5a3c;
+                              text-decoration:none;">
+                        Sign Out
+                    </a>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:11px;font-weight:700;
+                            letter-spacing:2px;
+                            text-transform:uppercase;
+                            color:#8ab88a;margin-bottom:20px;">
+                    Contact
+                </div>
+                <div style="display:flex;flex-direction:column;
+                            gap:12px;">
+                    <a href="tel:+27437001234"
+                       style="font-size:13px;color:#4a6a4c;
+                              text-decoration:none;">
+                        +27 43 700 1234
+                    </a>
+                    <a href="mailto:info@fortebusdepot.co.za"
+                       style="font-size:13px;color:#4a6a4c;
+                              text-decoration:none;">
+                        info@fortebusdepot.co.za
+                    </a>
+                    <span style="font-size:13px;color:#4a6a4c;">
+                        14 Depot Road, East London
+                    </span>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:11px;font-weight:700;
+                            letter-spacing:2px;
+                            text-transform:uppercase;
+                            color:#8ab88a;margin-bottom:20px;">
+                    Operating Hours
+                </div>
+                <div style="display:flex;flex-direction:column;
+                            gap:10px;">
+                    <div>
+                        <div style="font-size:12px;
+                                    color:#8ab88a;
+                                    font-weight:600;">
+                            Mon – Fri
+                        </div>
+                        <div style="font-size:13px;
+                                    color:#4a6a4c;">
+                            05:00 – 22:00
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:12px;
+                                    color:#8ab88a;
+                                    font-weight:600;">
+                            Saturday
+                        </div>
+                        <div style="font-size:13px;
+                                    color:#4a6a4c;">
+                            06:00 – 20:00
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:12px;
+                                    color:#8ab88a;
+                                    font-weight:600;">
+                            Sun & Public Holidays
+                        </div>
+                        <div style="font-size:13px;
+                                    color:#4a6a4c;">
+                            07:00 – 18:00
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="height:1px;
+                    background:rgba(255,255,255,0.06);
+                    margin-bottom:28px;">
+        </div>
+        <div style="display:flex;align-items:center;
+                    justify-content:space-between;
+                    flex-wrap:wrap;gap:12px;">
+            <div style="font-size:12px;color:#3a5a3c;">
+                © <%= DateTime.Now.Year %>
+                Forte Bus Depot. All rights reserved.
+                TECHGURUS Group 13 |
+                IFS303E | University of Fort Hare.
+            </div>
+        </div>
+    </div>
 </footer>
 
 </form>
+
+<style type="text/css">
+    /* 1. Modal Container & Header Title */
+    #dataModalOverlay,
+    #modalTitle {
+        color: #FFFFFF !important;
+    }
+
+    /* 2. All Injected Content Inside Modal Body */
+    #modalBody,
+    #modalBody *,
+    #modalBody div,
+    #modalBody span,
+    #modalBody label,
+    #modalBody p,
+    #modalBody a {
+        color: #FFFFFF !important;
+    }
+
+    /* 3. Table Headers (REG NO., MAKE, MODEL, ROUTE ID, etc.) */
+    #modalBody table,
+    #modalBody table.data-table,
+    #modalBody table th,
+    #modalBody .data-table th {
+        color: #FFFFFF !important;
+        background-color: #112813 !important;
+        opacity: 1 !important;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
+    }
+
+    /* 4. Table Data Rows (AL-10, Volvo, Active, R61, etc.) */
+    #modalBody table td,
+    #modalBody table tr td,
+    #modalBody .data-table td {
+        color: #FFFFFF !important;
+        background-color: transparent !important;
+        opacity: 1 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+    }
+
+    /* 5. Stat Cards & Text Labels Inside Modals */
+    #modalBody .stat-card,
+    #modalBody .stat-label,
+    #modalBody .stat-value,
+    #modalBody .stat-sub,
+    #modalBody .text-green,
+    #modalBody .text-amber,
+    #modalBody .text-red {
+        color: #FFFFFF !important;
+    }
+
+    /* 6. Dark Green Background Overrides */
+    #dataModalOverlay .modal-content,
+    #modalBody .panel,
+    #dataModalOverlay .panel {
+        background-color: #1C3D1E !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    }
+
+    #modalBody .panel-head,
+    #dataModalOverlay .panel-head {
+        background-color: #112813 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+    }
+
+    #modalBody .stat-card,
+    #dataModalOverlay .stat-card {
+        background-color: #112813 !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        box-shadow: none !important;
+    }
+</style>
+
 <script>
     function toggleDD(e) {
         e.stopPropagation();
-        document.getElementById('shDD')
-            .classList.toggle('open');
+        var d = document.getElementById('shDD');
+        if (d) d.classList.toggle('open');
     }
+
     document.addEventListener('click', function () {
         var d = document.getElementById('shDD');
         if (d) d.classList.remove('open');
     });
+
+    // ══ GLOBAL MODAL ENGINE ══════════════════════════════
+    var activeSourceElem = null;
+
+    function openDataModal(title, sourceContainerID) {
+        var overlay = document.getElementById('dataModalOverlay');
+        var modalTitle = document.getElementById('modalTitle');
+        var modalBody = document.getElementById('modalBody');
+        var sourceContainer = document.getElementById(sourceContainerID);
+
+        if (!overlay || !sourceContainer) return;
+
+        // Restore previously moved element if any
+        if (activeSourceElem) {
+            activeSourceElem.style.display = 'none';
+            document.body.appendChild(activeSourceElem);
+            activeSourceElem = null;
+        }
+
+        modalTitle.innerText = title;
+        modalBody.innerHTML = '';
+
+        // Move target element into modal body and display it
+        activeSourceElem = sourceContainer;
+        modalBody.appendChild(sourceContainer);
+        sourceContainer.style.display = 'block';
+
+        overlay.style.display = 'flex';
+    }
+
+    function closeDataModal() {
+        var overlay = document.getElementById('dataModalOverlay');
+        if (overlay) overlay.style.display = 'none';
+
+        if (activeSourceElem) {
+            activeSourceElem.style.display = 'none';
+            document.body.appendChild(activeSourceElem);
+            activeSourceElem = null;
+        }
+    }
 </script>
+
 </body>
 </html>

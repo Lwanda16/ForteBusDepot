@@ -24,6 +24,24 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.TextBox txtDriverID;
 
         /// <summary>
+        /// ddlDriverIDType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlDriverIDType;
+
+        /// <summary>
+        /// txtDriverIDNumber control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtDriverIDNumber;
+
+        /// <summary>
         /// txtDriverName control.
         /// </summary>
         /// <remarks>
@@ -69,6 +87,24 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.TextBox txtHireDate;
 
         /// <summary>
+        /// txtDriverEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtDriverEmail;
+
+        /// <summary>
+        /// txtDriverUsername control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtDriverUsername;
+
+        /// <summary>
         /// btnRegDriver control.
         /// </summary>
         /// <remarks>
@@ -96,6 +132,69 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.Label lblRegMsg;
 
         /// <summary>
+        /// ddlLeaveDriver control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlLeaveDriver;
+
+        /// <summary>
+        /// ddlLeaveType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlLeaveType;
+
+        /// <summary>
+        /// txtLeaveStart control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtLeaveStart;
+
+        /// <summary>
+        /// txtLeaveEnd control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtLeaveEnd;
+
+        /// <summary>
+        /// txtLeaveReason control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtLeaveReason;
+
+        /// <summary>
+        /// lblLeaveMsg control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblLeaveMsg;
+
+        /// <summary>
+        /// btnGrantLeave control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnGrantLeave;
+
+        /// <summary>
         /// ddlDriver control.
         /// </summary>
         /// <remarks>
@@ -114,33 +213,6 @@ namespace TechGurusGroup13
         protected global::System.Web.UI.WebControls.DropDownList ddlDriverRoute;
 
         /// <summary>
-        /// ddlDriverBus control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlDriverBus;
-
-        /// <summary>
-        /// txtShiftStart control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtShiftStart;
-
-        /// <summary>
-        /// txtShiftEnd control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtShiftEnd;
-
-        /// <summary>
         /// txtShiftDate control.
         /// </summary>
         /// <remarks>
@@ -148,6 +220,15 @@ namespace TechGurusGroup13
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtShiftDate;
+
+        /// <summary>
+        /// ddlShiftSlot control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlShiftSlot;
 
         /// <summary>
         /// btnAssignDriver control.
@@ -175,5 +256,14 @@ namespace TechGurusGroup13
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvDrivers;
+
+        /// <summary>
+        /// gvLeave control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvLeave;
     }
 }

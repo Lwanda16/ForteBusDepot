@@ -18,11 +18,23 @@
 <!-- ══ HEADER ══════════════════════════════════════════════ -->
 <header class="sh">
     <div class="sh-left">
+        <a href="<%= ResolveUrl("~/Default.aspx") %>"
+           style="text-decoration:none;
+                  display:flex;flex-direction:column;
+                  gap:2px;flex-shrink:0;">
         <span class="sh-title">FORTE BUS</span>
-        <span class="sh-sub">Transit Management System</span>
+        <span class="sh-sub">
+            Transit Management System
+        </span>
+      </a>
     </div>
     <div class="sh-right">
-        <span class="sh-bell">🔔</span>
+        <span class="sh-bell">
+            <% if(HasPendingReports()) { %>
+            <span class="sh-bell-dot"
+                  title="You have pending reports"></span>
+            <% } %>
+        </span>
         <div class="sh-btn" onclick="toggleDD(event)">
             <div class="sh-av">
                 <%= GetInitial() %>
@@ -35,7 +47,7 @@
                     <%= GetRoleLabel() %>
                 </span>
             </div>
-            <span class="sh-caret">▾</span>
+            <span class="sh-caret">☰</span>
         </div>
         <div class="sh-dd" id="shDD">
             <div class="sh-dd-card">
@@ -51,6 +63,11 @@
                     </div>
                 </div>
             </div>
+            <div class="sh-line"></div>
+            <div class="sh-line"></div>
+            <a href="<%= ResolveUrl("~/Default.aspx") %>" class="sh-item">
+                🏠 Home Page
+            </a>
             <div class="sh-line"></div>
             <a href="/UserProfile.aspx" class="sh-item">
                 👤 View My Profile
@@ -79,8 +96,8 @@
                 </a>
             </asp:Panel>
             <div class="sh-line"></div>
-            <a href="/Login.aspx"
-               class="sh-item sh-item-out">
+            <a href="<%= ResolveUrl("~/Login.aspx?logout=1") %>"
+                class="sh-item sh-item-out">
                 🚪 Sign Out
             </a>
         </div>
@@ -93,15 +110,200 @@
         ID="MainContent" runat="server"/>
 </div>
 
-<!-- ══ FOOTER ═══════════════════════════════════════════════ -->
-<footer class="sf">
-    <span class="sf-copy">
-        © <%= DateTime.Now.Year %>
-        Forte Bus Depot. All rights reserved.
-    </span>
-    <span class="sf-links">
-        <a href="/Login.aspx">Sign Out</a>
-    </span>
+<!-- ══ FOOTER ═══════════════════════════════════════════ -->
+<footer style="background:#0f2210;
+               padding:60px 40px 32px;
+               margin-top:48px;">
+
+    <div style="max-width:1100px;
+                margin:0 auto;">
+
+        <!-- TOP GRID -->
+        <div style="display:grid;
+                    grid-template-columns:2fr 1fr 1fr 1fr;
+                    gap:48px;
+                    margin-bottom:48px;">
+
+            <!-- BRAND -->
+            <div>
+                <div style="font-size:20px;
+                            font-weight:900;
+                            color:#e8d5a3;
+                            letter-spacing:2.5px;
+                            margin-bottom:6px;">
+                    FORTE BUS
+                </div>
+                <div style="font-size:9px;
+                            color:#5a7a5a;
+                            letter-spacing:1.5px;
+                            text-transform:uppercase;
+                            margin-bottom:18px;">
+                    Transit Management System
+                </div>
+                <div style="font-size:13px;
+                            color:#5a7a5a;
+                            line-height:1.75;
+                            max-width:280px;">
+                    Forte Bus Depot has connected
+                    communities across East London
+                    and the Eastern Cape since 2026.
+                    Safe, reliable and affordable
+                    public transport for everyone.
+                </div>
+            </div>
+
+            <!-- QUICK LINKS -->
+            <div>
+                <div style="font-size:11px;
+                            font-weight:700;
+                            letter-spacing:2px;
+                            text-transform:uppercase;
+                            color:#8ab88a;
+                            margin-bottom:20px;">
+                    Quick Links
+                </div>
+                <div style="display:flex;
+                            flex-direction:column;
+                            gap:12px;">
+                    <a href="/Default.aspx"
+                       style="font-size:13px;
+                              color:#4a6a4c;
+                              text-decoration:none;">
+                        Home Page
+                    </a>
+                    <a href="/UserProfile.aspx"
+                       style="font-size:13px;
+                              color:#4a6a4c;
+                              text-decoration:none;">
+                        My Profile
+                    </a>
+                    <a href="/ReportUser.aspx"
+                       style="font-size:13px;
+                              color:#4a6a4c;
+                              text-decoration:none;
+                              display:block;
+                              margin-top:12px;">
+                        Report Someone
+                    </a>
+                    <a href="/Login.aspx"
+                        style="font-size:13px;
+                               color:#4a6a4c;
+                               text-decoration:none;">
+                        Sign Out
+                    </a>
+                </div>
+            </div>
+
+            <!-- CONTACT -->
+            <div>
+                <div style="font-size:11px;
+                            font-weight:700;
+                            letter-spacing:2px;
+                            text-transform:uppercase;
+                            color:#8ab88a;
+                            margin-bottom:20px;">
+                    Contact
+                </div>
+                <div style="display:flex;
+                            flex-direction:column;
+                            gap:12px;">
+                    <a href="tel:+27437001234"
+                       style="font-size:13px;
+                              color:#4a6a4c;
+                              text-decoration:none;">
+                        +27 43 700 1234
+                    </a>
+                    <a href="mailto:info@fortebusdepot.co.za"
+                       style="font-size:13px;
+                              color:#4a6a4c;
+                              text-decoration:none;">
+                        info@fortebusdepot.co.za
+                    </a>
+                    <span style="font-size:13px;
+                                 color:#4a6a4c;">
+                        East London, 5201
+                    </span>
+                    <span style="font-size:13px;
+                                 color:#4a6a4c;">
+                        Mon – Fri: 05:00 – 22:00
+                    </span>
+                </div>
+            </div>
+
+            <!-- OPERATING HOURS -->
+            <div>
+                <div style="font-size:11px;
+                            font-weight:700;
+                            letter-spacing:2px;
+                            text-transform:uppercase;
+                            color:#8ab88a;
+                            margin-bottom:20px;">
+                    Operating Hours
+                </div>
+                <div style="display:flex;
+                            flex-direction:column;
+                            gap:10px;">
+                    <div>
+                        <div style="font-size:12px;
+                                    color:#8ab88a;
+                                    font-weight:600;">
+                            Mon – Fri
+                        </div>
+                        <div style="font-size:13px;
+                                    color:#4a6a4c;">
+                            05:00 – 22:00
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:12px;
+                                    color:#8ab88a;
+                                    font-weight:600;">
+                            Saturday
+                        </div>
+                        <div style="font-size:13px;
+                                    color:#4a6a4c;">
+                            06:00 – 20:00
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:12px;
+                                    color:#8ab88a;
+                                    font-weight:600;">
+                            Sun & Public Holidays
+                        </div>
+                        <div style="font-size:13px;
+                                    color:#4a6a4c;">
+                            07:00 – 18:00
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DIVIDER -->
+        <div style="height:1px;
+                    background:rgba(255,255,255,0.06);
+                    margin-bottom:28px;">
+        </div>
+
+        <!-- BOTTOM BAR -->
+        <div style="display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    flex-wrap:wrap;
+                    gap:12px;">
+            <div style="font-size:12px;
+                        color:#3a5a3c;">
+                © <%= DateTime.Now.Year %>
+                Forte Bus Depot.
+                All rights reserved.
+                TECHGURUS Group 13 |
+                IFS303E | University of Fort Hare.
+            </div>
+        </div>
+
+    </div>
 </footer>
 
 </form>

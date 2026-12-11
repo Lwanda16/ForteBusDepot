@@ -30,7 +30,7 @@ namespace TechGurusGroup13
                          r.StartPoint, r.EndPoint,
                          r.TotalStops, r.Distance,
                          r.Frequency, r.Status,
-                         ISNULL(r.BusID,'—') AS BusID
+                         ISNULL(r.BusID,'—') AS AssignedBus
                   FROM Route r
                   ORDER BY r.RouteID");
 
@@ -41,15 +41,20 @@ namespace TechGurusGroup13
         private void LoadBusDropdown()
         {
             DataTable dt = DBHelper.GetData(
-                @"SELECT BusID FROM Bus 
-                  WHERE Status='Active'
-                  ORDER BY BusID");
+                @"SELECT BusID,
+                 BusID + ' (' + Make +
+                 ' ' + Model + ')'
+                     AS DisplayName
+          FROM Bus
+          WHERE Status = 'Active'
+          ORDER BY BusID");
 
             ddlAssignBus.DataSource = dt;
-            ddlAssignBus.DataTextField = "BusID";
+            ddlAssignBus.DataTextField = "DisplayName";
             ddlAssignBus.DataValueField = "BusID";
             ddlAssignBus.DataBind();
-            ddlAssignBus.Items.Insert(0, "-- Select Bus --");
+            ddlAssignBus.Items.Insert(
+                0, "-- Select Active Bus --");
         }
 
         private void LoadRouteDropdown()
@@ -169,6 +174,7 @@ namespace TechGurusGroup13
 
                 LoadRouteTable();
                 LoadBusDropdown();
+                LoadRouteDropdown();
             }
             catch (Exception ex)
             {
@@ -181,11 +187,12 @@ namespace TechGurusGroup13
 
         protected void btnAssignRoute_Click(object sender, EventArgs e)
         {
-            if (ddlAssignRoute.SelectedValue == "" ||
-                ddlAssignBus.SelectedValue == "-- Select Bus --")
+            if (ddlAssignRoute.SelectedValue == "-- Select Route --" ||
+                ddlAssignRoute.SelectedValue == "" ||
+                ddlAssignBus.SelectedValue == "-- Select Active Bus --" ||
+                ddlAssignBus.SelectedValue == "")
             {
-                lblAssignMsg.Text =
-                    "⚠️ Please select a route and a bus.";
+                lblAssignMsg.Text = "⚠️ Please select both a route and a bus.";
                 return;
             }
 
@@ -193,20 +200,15 @@ namespace TechGurusGroup13
             {
                 SqlParameter[] p =
                 {
-                    new SqlParameter("@BusID",
-                        ddlAssignBus.SelectedValue),
-                    new SqlParameter("@RouteID",
-                        ddlAssignRoute.SelectedValue),
-                };
+            new SqlParameter("@BusID", ddlAssignBus.SelectedValue),
+            new SqlParameter("@RouteID", ddlAssignRoute.SelectedValue)
+        };
 
                 DBHelper.Execute(
-                    @"UPDATE Route SET BusID=@BusID 
-                      WHERE RouteID=@RouteID", p);
+                    @"UPDATE Route SET BusID=@BusID WHERE RouteID=@RouteID", p);
 
-                lblAssignMsg.Text = "✅ " +
-                    ddlAssignBus.SelectedValue +
-                    " assigned to route " +
-                    ddlAssignRoute.SelectedValue;
+                lblAssignMsg.Text = "✅ Bus " + ddlAssignBus.SelectedValue +
+                                    " assigned to route " + ddlAssignRoute.SelectedValue + " successfully.";
 
                 LoadRouteTable();
             }

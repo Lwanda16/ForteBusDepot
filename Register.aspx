@@ -25,7 +25,9 @@
 
         <div class="login-title">Create Account</div>
         <div class="login-sub">
-            Register to use the Forte Bus Depot system
+            Registration — 
+            create your account to book tickets and
+            view routes
         </div>
 
         <!-- STEP INDICATOR -->
@@ -54,11 +56,23 @@
                     placeholder="Enter your full name" />
             </div>
             <div class="login-field">
-                <label>ID Number</label>
+                 <label>Identification Type</label>
+                 <asp:DropDownList ID="ddlIDType" runat="server">
+                 <asp:ListItem Value="SAID">
+                     South African ID
+                </asp:ListItem>
+                 <asp:ListItem Value="Passport">
+                     Passport
+                </asp:ListItem>
+                </asp:DropDownList>
+           </div>
+
+           <div class="login-field">
+                <label>ID / Passport Number</label>
                 <asp:TextBox ID="txtIDNumber" runat="server"
-                    placeholder="13-digit SA ID number" />
-            </div>
-            <div class="login-field">
+                    placeholder="Enter ID or passport number" />
+          </div>
+           <div class="login-field">
                 <label>Phone Number</label>
                 <asp:TextBox ID="txtPhone" runat="server"
                     placeholder="e.g. 072 123 4567" />
@@ -69,14 +83,11 @@
                     placeholder="your@email.com" />
             </div>
             <div class="login-field">
-                <label>Register as</label>
+                <label>Register </label>
                 <asp:DropDownList ID="ddlRole" runat="server">
                     <asp:ListItem Value="passenger">
                         Passenger
-                    </asp:ListItem>
-                    <asp:ListItem Value="driver">
-                        Bus Driver
-                    </asp:ListItem>
+                   </asp:ListItem>
                 </asp:DropDownList>
             </div>
             <asp:Label ID="lblStep1Err" runat="server"
@@ -235,19 +246,24 @@
 
     // ── VALIDATORS ────────────────────────────────────────
     function isValidName(val) {
-        // At least 2 words, letters only
         return /^[a-zA-Z]+(\s[a-zA-Z]+)+$/.test(val);
     }
 
-    function isValidID(val) {
-        // Exactly 13 digits
-        return /^\d{13}$/.test(val);
+    function isValidIdentification(val, type) {
+        if (type === 'SAID') {
+            return /^\d{13}$/.test(val);
+        }
+        if (type === 'Passport') {
+            return /^[A-Za-z0-9]{6,20}$/.test(val);
+        }
+        return false;
     }
 
     function isValidPhone(val) {
-        // 10 digits, may have spaces or dashes
-        return /^(\d[\s-]?){10}$/.test(
-            val.replace(/\s|-/g, ''));
+        var clean = val.replace(/\s|-/g, '');
+        var saPhone = /^0[678]\d{8}$/.test(clean);
+        var internationalPhone = /^\+[1-9]\d{7,14}$/.test(clean);
+        return saPhone || internationalPhone;
     }
 
     function isValidEmail(val) {
@@ -255,19 +271,15 @@
     }
 
     function isValidPassword(val) {
-        // Min 6 chars, 1 uppercase, 1 lowercase,
-        // 1 number, 1 special character
         var minLen = val.length >= 6;
         var hasUpper = /[A-Z]/.test(val);
         var hasLower = /[a-z]/.test(val);
         var hasNum = /[0-9]/.test(val);
         var hasSpec = /[!@#$%^&*()_+\-=\[\]{}|;':",.<>?\/\\`~]/.test(val);
-        return minLen && hasUpper && hasLower
-            && hasNum && hasSpec;
+        return minLen && hasUpper && hasLower && hasNum && hasSpec;
     }
 
     function isValidUsername(val) {
-        // 4-20 chars, letters, numbers, underscores only
         return /^[a-zA-Z0-9_]{4,20}$/.test(val);
     }
 
@@ -275,8 +287,7 @@
     function setActive(step) {
         for (var i = 1; i <= 3; i++) {
             var el = document.getElementById('ind' + i);
-            if (el) el.className =
-                'reg-step' + (i <= step ? ' active' : '');
+            if (el) el.className = 'reg-step' + (i <= step ? ' active' : '');
         }
     }
 
@@ -290,8 +301,7 @@
 
     function goStep1() {
         hideAll();
-        document.getElementById('divStep1')
-            .style.display = 'block';
+        document.getElementById('divStep1').style.display = 'block';
         setActive(1);
     }
 
@@ -300,55 +310,55 @@
 
         var name = getVal('txtFullName');
         var id = getVal('txtIDNumber');
+        var idType = getVal('ddlIDType');
         var phone = getVal('txtPhone');
         var email = getVal('txtEmail');
 
         if (!name) {
-            showErr('lblStep1Err',
-                '⚠️ Full name is required.');
+            showErr('lblStep1Err', '⚠️ Full name is required.');
             return;
         }
         if (!isValidName(name)) {
             showErr('lblStep1Err',
-                '⚠️ Enter your full name ' +
-                '(first and last name, letters only).');
+                '⚠️ Enter your full name (first and last name, letters only).');
             return;
         }
         if (!id) {
-            showErr('lblStep1Err',
-                '⚠️ ID number is required.');
+            showErr('lblStep1Err', '⚠️ ID or passport number is required.');
             return;
         }
-        if (!isValidID(id)) {
-            showErr('lblStep1Err',
-                '⚠️ ID number must be exactly 13 digits.');
+        if (!isValidIdentification(id, idType)) {
+            if (idType === 'SAID') {
+                showErr('lblStep1Err',
+                    '⚠️ South African ID must be exactly 13 digits.');
+            } else {
+                showErr('lblStep1Err',
+                    '⚠️ Enter a valid passport number (6–20 letters or numbers).');
+            }
             return;
         }
         if (!phone) {
-            showErr('lblStep1Err',
-                '⚠️ Phone number is required.');
+            showErr('lblStep1Err', '⚠️ Phone number is required.');
             return;
         }
         if (!isValidPhone(phone)) {
             showErr('lblStep1Err',
-                '⚠️ Enter a valid 10-digit phone number.');
+                '⚠️ Enter a valid South African mobile number ' +
+                'or international number starting with +.');
             return;
         }
         if (!email) {
-            showErr('lblStep1Err',
-                '⚠️ Email address is required.');
+            showErr('lblStep1Err', '⚠️ Email address is required.');
             return;
         }
         if (!isValidEmail(email)) {
             showErr('lblStep1Err',
-                '⚠️ Enter a valid email address ' +
-                'e.g. name@example.com');
+                '⚠️ Enter a valid email address e.g. name@example.com');
             return;
         }
 
         hideAll();
-        document.getElementById('divStep2')
-            .style.display = 'block';
+        document.getElementById('divStep2').style.display = 'block';
         setActive(2);
     }
 
@@ -360,64 +370,61 @@
         var conf = getVal('txtConfirmPass');
 
         if (!user) {
-            showErr('lblStep2Err',
-                '⚠️ Username is required.');
+            showErr('lblStep2Err', '⚠️ Username is required.');
             return;
         }
         if (!isValidUsername(user)) {
             showErr('lblStep2Err',
                 '⚠️ Username must be 4–20 characters. ' +
-                'Letters, numbers and underscores only. ' +
-                'No spaces.');
+                'Letters, numbers and underscores only. No spaces.');
             return;
         }
         if (!pass) {
-            showErr('lblStep2Err',
-                '⚠️ Password is required.');
+            showErr('lblStep2Err', '⚠️ Password is required.');
             return;
         }
         if (!isValidPassword(pass)) {
             showErr('lblStep2Err',
-                '⚠️ Password must be at least 6 characters ' +
-                'and include: one uppercase letter (A-Z), ' +
-                'one lowercase letter (a-z), ' +
-                'one number (0-9), and one special character ' +
-                '(e.g. @#$%!).');
+                '⚠️ Password must be at least 6 characters and include: ' +
+                'one uppercase letter (A-Z), one lowercase letter (a-z), ' +
+                'one number (0-9), and one special character (e.g. @#$%!).');
             return;
         }
         if (!conf) {
-            showErr('lblStep2Err',
-                '⚠️ Please confirm your password.');
+            showErr('lblStep2Err', '⚠️ Please confirm your password.');
             return;
         }
         if (pass !== conf) {
-            showErr('lblStep2Err',
-                '⚠️ Passwords do not match.');
+            showErr('lblStep2Err', '⚠️ Passwords do not match.');
             return;
         }
 
-        // Populate confirm panel
-        document.getElementById('cName').textContent =
-            getVal('txtFullName');
-        document.getElementById('cID').textContent =
-            getVal('txtIDNumber');
-        document.getElementById('cPhone').textContent =
-            getVal('txtPhone');
-        document.getElementById('cEmail').textContent =
-            getVal('txtEmail');
-        document.getElementById('cUser').textContent =
-            getVal('txtUsername');
-        document.getElementById('cRole').textContent =
-            getRoleText();
+        showStep3();
+    }
 
+    function fillConfirm() {
+        document.getElementById('cName').textContent = getVal('txtFullName');
+        document.getElementById('cID').textContent = getVal('txtIDNumber');
+        document.getElementById('cPhone').textContent = getVal('txtPhone');
+        document.getElementById('cEmail').textContent = getVal('txtEmail');
+        document.getElementById('cUser').textContent = getVal('txtUsername');
+        document.getElementById('cRole').textContent = getRoleText();
+    }
+
+    function showStep3() {
+        fillConfirm();
         hideAll();
-        document.getElementById('divStep3')
-            .style.display = 'block';
+        document.getElementById('divStep3').style.display = 'block';
         setActive(3);
     }
 
-    window.onload = function () { goStep1(); };
-        </script>
+    window.onload = function () {
+        // After a failed save, land on step 3 so the error is visible
+        var err = document.querySelector('[id$="lblRegErr"]');
+        if (err && err.innerText.trim() !== '') showStep3();
+        else goStep1();
+    };
+</script>
 
     </form>
 </body>
